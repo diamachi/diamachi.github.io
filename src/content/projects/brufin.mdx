@@ -1,0 +1,24 @@
+---
+title: "BruFin"
+description: "A private, local-first personal finance tracker for the web and Android with optional self-hosted homelab sync."
+date: 2026-12-07
+featured: true
+tags: ["typescript", "react", "capacitor", "local-first"]
+repoUrl: "https://github.com/diamachi/BruFin"
+---
+
+import Callout from '@/components/ui/Callout.astro';
+
+## Overview
+
+**BruFin** (*Brewing calmer finances*) tracks day-to-day spending, recurring bills, credit card limits, monthly balances, investments, and loan payoff planning across desktop browsers and Android.
+
+<Callout type="note" title="Storage Modes">
+  At startup, choose built-in demo data, a standalone local database, or a self-hosted homelab server. In server mode, web and Android clients share one data store and queue offline edits until the server is reachable again.
+</Callout>
+
+## Stack & Capabilities
+
+- **Web & UI:** React 19, TypeScript, Tailwind CSS v4, Vite.
+- **Android Client:** Packaged with Capacitor 8 (including barcode scanning via ML Kit and automated Android APK CI builds).
+- **Privacy First:** Runs cleanly in standalone local mode or on your own homelab without third-party financial aggregators.

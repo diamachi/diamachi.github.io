@@ -6,14 +6,16 @@ export interface SocialLink {
 
 export const SITE = {
   name: 'Diamachi',
-  author: 'Diamachi',
-  title: 'Diamachi — Systems, Web & Technical Findings',
+  fullName: 'Peeyush Yadav',
+  handle: '@diamachi',
+  title: 'Peeyush Yadav (Diamachi) — Projects & Findings',
   description:
-    'Personal engineering portfolio and technical findings blog covering systems design, web performance, and developer tooling.',
-  tagline: 'Building fast software, documenting what breaks, and writing down what works.',
-  location: 'Earth / Remote',
-  availability: 'Open to interesting systems & product engineering problems',
-  email: 'hello@example.com',
+    'Personal site of Peeyush Yadav (@diamachi): local-first software, hardware utilities, Android tools, homelab notes, and technical findings.',
+  tagline:
+    'Consultant in Bangalore building local-first apps, hardware utilities, Android tools, and self-hosted Linux infrastructure.',
+  location: 'Bangalore, India',
+  role: 'Consultant',
+  availability: 'Bangalore · Building local-first & hardware tools',
   nav: [
     { label: 'Home', href: '/' },
     { label: 'Projects', href: '/projects' },
@@ -25,9 +27,9 @@ export const SITE = {
     { label: 'RSS', href: '/rss.xml', external: false },
   ] satisfies SocialLink[],
   stack: [
-    { area: 'Languages', items: ['TypeScript', 'Rust', 'Go', 'SQL'] },
-    { area: 'Web & UI', items: ['Astro', 'Tailwind CSS', 'Web Components', 'Vite'] },
-    { area: 'Infrastructure', items: ['Linux', 'Docker', 'GitHub Actions', 'Cloudflare'] },
-    { area: 'Tooling', items: ['Neovim', 'Ghostty', 'tmux', 'ripgrep'] },
+    { area: 'Languages', items: ['TypeScript', 'Rust', 'Kotlin', 'Go'] },
+    { area: 'Apps & UI', items: ['React', 'Astro', 'Tauri', 'Capacitor'] },
+    { area: 'Infrastructure', items: ['Linux', 'Docker', 'GitHub Actions', 'Mermaid'] },
+    { area: 'Focus Areas', items: ['Local-First', 'USB HID', 'Android IR/TV', 'Homelab'] },
   ],
 } as const;

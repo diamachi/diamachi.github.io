@@ -7,20 +7,21 @@ import { withBase } from '@/utils/url';
 ---
 
 <BaseLayout
-  title={`About — ${SITE.name}`}
-  description={`About ${SITE.name}: engineering focus, stack, setup, and links.`}
+  title={`About — ${SITE.fullName}`}
+  description={`About ${SITE.fullName} (${SITE.handle}): stack, projects, and technical focus.`}
 >
   <div class="space-y-14">
     <Reveal>
       <header class="max-w-2xl space-y-4">
-        <p class="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">About</p>
+        <p class="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">
+          About · {SITE.location}
+        </p>
         <h1 class="text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-          Engineering with a bias for speed and clarity.
+          {SITE.fullName} ({SITE.handle})
         </h1>
         <p class="text-base leading-relaxed text-[var(--text-muted)]">
-          {SITE.tagline} This site serves as a compact home for shipped projects and technical
-          findings—notes written while debugging systems, profiling browsers, and simplifying
-          infrastructure.
+          {SITE.tagline} This site collects my open-source tools alongside technical notes written
+          while debugging browsers, hardware protocols, and self-hosted setups.
         </p>
       </header>
     </Reveal>
@@ -28,7 +29,7 @@ import { withBase } from '@/utils/url';
     <Reveal delay={60}>
       <section aria-labelledby="stack-heading" class="space-y-5">
         <h2 id="stack-heading" class="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
-          Stack &amp; Setup
+          Stack &amp; Focus
         </h2>
         <div class="grid gap-4 sm:grid-cols-2">
           {
@@ -55,25 +56,28 @@ import { withBase } from '@/utils/url';
           id="principles-heading"
           class="text-xl font-semibold tracking-tight text-[var(--text-primary)]"
         >
-          Working Principles
+          How I Build
         </h2>
         <div class="surface-card grid gap-6 rounded-xl p-6 sm:grid-cols-3">
           <div class="space-y-1.5">
-            <p class="font-mono text-xs text-[var(--accent)]">01 / MEASURE FIRST</p>
+            <p class="font-mono text-xs text-[var(--accent)]">01 / LOCAL-FIRST</p>
             <p class="text-sm text-[var(--text-muted)]">
-              Profile before optimizing. Real bottlenecks rarely match intuition.
+              Software should work offline, keep your data on your own hardware, and avoid
+              unnecessary cloud dependencies.
             </p>
           </div>
           <div class="space-y-1.5">
-            <p class="font-mono text-xs text-[var(--accent)]">02 / SHIP LESS JS</p>
+            <p class="font-mono text-xs text-[var(--accent)]">02 / SHIP LESS BLOAT</p>
             <p class="text-sm text-[var(--text-muted)]">
-              Default to semantic HTML and CSS; reach for client scripts only when earned.
+              Prefer native browser capabilities, lightweight Tauri/Kotlin binaries, and simple
+              deployments.
             </p>
           </div>
           <div class="space-y-1.5">
-            <p class="font-mono text-xs text-[var(--accent)]">03 / WRITE IT DOWN</p>
+            <p class="font-mono text-xs text-[var(--accent)]">03 / DOCUMENT EVERYTHING</p>
             <p class="text-sm text-[var(--text-muted)]">
-              Every tricky failure mode becomes a short finding so future debugging takes minutes.
+              From homelab port maps to HID packet captures, clear notes keep future maintenance
+              predictable.
             </p>
           </div>
         </div>
@@ -86,17 +90,16 @@ import { withBase } from '@/utils/url';
           id="connect-heading"
           class="text-xl font-semibold tracking-tight text-[var(--text-primary)]"
         >
-          Elsewhere &amp; Contact
+          Elsewhere
         </h2>
-        <p class="max-w-xl text-sm text-[var(--text-muted)]">
-          {SITE.availability}. Reach out directly or follow updates via RSS.
-        </p>
         <div class="flex flex-wrap gap-3">
           <a
-            href={`mailto:${SITE.email}`}
+            href="https://github.com/diamachi"
+            target="_blank"
+            rel="noopener noreferrer"
             class="inline-flex items-center rounded-lg border border-[var(--border-accent)] bg-[var(--accent-soft)] px-4 py-2 font-mono text-xs text-[var(--accent)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-zinc-950"
           >
-            {SITE.email}
+            github.com/diamachi ↗
           </a>
           <a
             href={withBase('/rss.xml')}

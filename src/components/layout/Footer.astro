@@ -8,7 +8,9 @@ const year = new Date().getUTCFullYear();
 <footer class="border-t border-[var(--border-subtle)]">
   <div class="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8 text-sm text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-6">
     <div class="flex items-center gap-3">
-      <span class="font-mono text-xs text-[var(--text-faint)]">© {year} {SITE.name}</span>
+      <span class="font-mono text-xs text-[var(--text-faint)]">
+        © {year} {SITE.fullName} ({SITE.handle})
+      </span>
       <span aria-hidden="true" class="text-[var(--text-faint)]">·</span>
       <span class="text-xs text-[var(--text-faint)]">Built with Astro &amp; Tailwind CSS</span>
     </div>
@@ -27,10 +29,10 @@ const year = new Date().getUTCFullYear();
         ))
       }
       <a
-        href={`mailto:${SITE.email}`}
+        href={withBase('/projects')}
         class="font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
       >
-        Email
+        Projects
       </a>
     </div>
   </div>

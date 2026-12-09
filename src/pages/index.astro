@@ -1,7 +1,8 @@
 ---
 import Reveal from '@/components/motion/Reveal.astro';
-import PostRow from '@/components/ui/PostRow.astro';
+import BlogCarousel from '@/components/ui/BlogCarousel.astro';
 import ProjectCard from '@/components/ui/ProjectCard.astro';
+import TagBadge from '@/components/ui/TagBadge.astro';
 import { SITE } from '@/data/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getPublishedFindings, getSortedProjects } from '@/utils/content';
@@ -9,60 +10,93 @@ import { withBase } from '@/utils/url';
 
 const allProjects = await getSortedProjects();
 const featuredProjects = allProjects.filter((p) => p.data.featured);
-const displayProjects = featuredProjects.length > 0 ? featuredProjects : allProjects.slice(0, 2);
+const displayProjects = featuredProjects.length > 0 ? featuredProjects : allProjects;
 
-const recentFindings = (await getPublishedFindings()).slice(0, 4);
+const currentBlogs = await getPublishedFindings();
 ---
 
 <BaseLayout title={SITE.title} description={SITE.description}>
   <div class="space-y-20">
-    <!-- Hero -->
+    <!-- Section 1: About Me + Current Blogs Carousel -->
     <Reveal>
-      <section class="space-y-6 pt-4">
-        <div class="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-white/[0.025] px-3 py-1 font-mono text-xs text-[var(--text-muted)]">
-          <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
-          <span>{SITE.availability}</span>
+      <section aria-labelledby="about-me-heading" class="space-y-10 pt-2">
+        <div class="surface-card rounded-2xl p-6 sm:p-8">
+          <div class="space-y-5">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="inline-flex items-center gap-2 rounded-full border border-[var(--border-accent)] bg-[var(--accent-soft)] px-3 py-1 font-mono text-xs text-[var(--accent)]">
+                <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                <span>{SITE.handle}</span>
+              </span>
+              <span class="font-mono text-xs text-[var(--text-faint)]">
+                {SITE.role} · {SITE.location}
+              </span>
+            </div>
+
+            <div class="space-y-3">
+              <h1
+                id="about-me-heading"
+                class="text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl"
+              >
+                Hey, I&apos;m {SITE.fullName}.
+              </h1>
+              <p class="max-w-2xl text-base leading-relaxed text-[var(--text-muted)]">
+                I&apos;m a {SITE.role.toLowerCase()} based in {SITE.location}. Outside client work,
+                I build local-first apps, cross-platform desktop utilities for USB peripherals,
+                native Android remotes, and document my Linux homelab setup.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              {['typescript', 'rust', 'kotlin', 'react', 'tauri', 'linux'].map((tag) => (
+                <TagBadge label={tag} />
+              ))}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <a
+                href={withBase('/about')}
+                class="inline-flex items-center rounded-lg border border-[var(--border-accent)] bg-[var(--accent-soft)] px-4 py-2 text-sm font-medium text-[var(--accent)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-zinc-950"
+              >
+                More about me
+              </a>
+              <a
+                href="https://github.com/diamachi"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-white/[0.03] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-accent)]"
+              >
+                GitHub ↗
+              </a>
+            </div>
+          </div>
         </div>
 
-        <h1 class="max-w-3xl text-4xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-5xl sm:leading-[1.12]">
-          Building fast software &amp; documenting technical findings.
-        </h1>
-
-        <p class="max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
-          {SITE.tagline} Focused on systems engineering, browser performance, and zero-bloat web
-          architecture.
-        </p>
-
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <a
-            href={withBase('/projects')}
-            class="inline-flex items-center rounded-lg border border-[var(--border-accent)] bg-[var(--accent-soft)] px-4 py-2 text-sm font-medium text-[var(--accent)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-zinc-950"
-          >
-            Explore projects
-          </a>
-          <a
-            href={withBase('/findings')}
-            class="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-white/[0.03] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-accent)]"
-          >
-            Read findings
-          </a>
-        </div>
+        <BlogCarousel findings={currentBlogs} />
       </section>
     </Reveal>
 
-    <!-- Featured Projects (Bento) -->
-    <Reveal delay={60}>
-      <section aria-labelledby="featured-projects-heading" class="space-y-6">
+    <!-- Section 2: Current Projects (from GitHub) -->
+    <Reveal delay={80}>
+      <section aria-labelledby="current-projects-heading" class="space-y-6">
         <div class="flex items-baseline justify-between gap-4">
           <div class="space-y-1">
             <h2
-              id="featured-projects-heading"
+              id="current-projects-heading"
               class="text-2xl font-semibold tracking-tight text-[var(--text-primary)]"
             >
-              Featured Projects
+              Current Projects
             </h2>
             <p class="text-sm text-[var(--text-muted)]">
-              Selected tools, libraries, and systems work.
+              Active builds and open-source repositories from{' '}
+              <a
+                href="https://github.com/diamachi"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[var(--text-primary)] underline decoration-white/20 underline-offset-4 transition-colors duration-150 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+              >
+                github.com/diamachi
+              </a>
+              .
             </p>
           </div>
           <a
@@ -82,35 +116,6 @@ const recentFindings = (await getPublishedFindings()).slice(0, 4);
               />
             ))
           }
-        </div>
-      </section>
-    </Reveal>
-
-    <!-- Recent Findings -->
-    <Reveal delay={120}>
-      <section aria-labelledby="recent-findings-heading" class="space-y-6">
-        <div class="flex items-baseline justify-between gap-4">
-          <div class="space-y-1">
-            <h2
-              id="recent-findings-heading"
-              class="text-2xl font-semibold tracking-tight text-[var(--text-primary)]"
-            >
-              Recent Findings
-            </h2>
-            <p class="text-sm text-[var(--text-muted)]">
-              Field notes, debugging logs, and performance write-ups.
-            </p>
-          </div>
-          <a
-            href={withBase('/findings')}
-            class="shrink-0 font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
-          >
-            All findings →
-          </a>
-        </div>
-
-        <div class="space-y-3">
-          {recentFindings.map((finding) => <PostRow finding={finding} />)}
         </div>
       </section>
     </Reveal>
