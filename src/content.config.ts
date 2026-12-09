@@ -25,6 +25,7 @@ const findings = defineCollection({
     publishedAt: z.coerce.date(),
     updatedAt: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]),
+    order: z.number().int().optional(),
     draft: z.boolean().default(false),
   }),
 });

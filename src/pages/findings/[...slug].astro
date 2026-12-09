@@ -2,24 +2,26 @@
 import { render } from 'astro:content';
 
 import PostLayout from '@/layouts/PostLayout.astro';
-import { getPublishedFindings, type FindingEntry } from '@/utils/content';
+import { getFindingHierarchy, getPublishedFindings, type FindingEntry } from '@/utils/content';
 
 export async function getStaticPaths() {
   const findings = await getPublishedFindings();
   return findings.map((finding) => ({
     params: { slug: finding.id },
-    props: { finding },
+    props: { finding, allFindings: findings },
   }));
 }
 
 interface Props {
   finding: FindingEntry;
+  allFindings: FindingEntry[];
 }
 
-const { finding } = Astro.props;
+const { finding, allFindings } = Astro.props;
 const { Content, headings } = await render(finding);
+const hierarchy = getFindingHierarchy(allFindings, finding);
 ---
 
-<PostLayout finding={finding} headings={headings}>
+<PostLayout finding={finding} headings={headings} hierarchy={hierarchy}>
   <Content />
 </PostLayout>

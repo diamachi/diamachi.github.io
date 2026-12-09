@@ -5,14 +5,24 @@ import ProjectCard from '@/components/ui/ProjectCard.astro';
 import TagBadge from '@/components/ui/TagBadge.astro';
 import { SITE } from '@/data/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getPublishedFindings, getSortedProjects } from '@/utils/content';
+import {
+  getChildFindingsMap,
+  getPublishedFindings,
+  getSortedProjects,
+  getTopLevelFindings,
+} from '@/utils/content';
 import { withBase } from '@/utils/url';
 
 const allProjects = await getSortedProjects();
 const featuredProjects = allProjects.filter((p) => p.data.featured);
 const displayProjects = featuredProjects.length > 0 ? featuredProjects : allProjects;
 
-const currentBlogs = await getPublishedFindings();
+const allFindings = await getPublishedFindings();
+const currentBlogs = getTopLevelFindings(allFindings);
+const childMap = getChildFindingsMap(allFindings);
+const childCounts = new Map(
+  Array.from(childMap.entries()).map(([parentId, list]) => [parentId, list.length]),
+);
 ---
 
 <BaseLayout title={SITE.title} description={SITE.description}>
@@ -71,7 +81,7 @@ const currentBlogs = await getPublishedFindings();
           </div>
         </div>
 
-        <BlogCarousel findings={currentBlogs} />
+        <BlogCarousel findings={currentBlogs} childCounts={childCounts} />
       </section>
     </Reveal>
 

@@ -18,40 +18,51 @@ npm run build
 
 ---
 
-## Adding a New Blog Post (Finding)
+## Adding a Blog Post or Nested Sub-Pages
 
-Run the interactive generator:
+### Single Post
 
 ```bash
 npm run new:blog
 ```
 
-Or pass flags directly:
+Or with flags:
 
 ```bash
-npm run new:blog -- --title "My New Finding" --summary "One-sentence overview." --tags "linux,homelab"
+npm run new:blog -- --title "My New Finding" --summary "One-sentence overview." --tags "linux,notes"
 ```
 
-This creates `src/content/findings/<kebab-case-slug>.mdx`:
+This creates `src/content/findings/<kebab-case-slug>.mdx` → `/findings/<kebab-case-slug>`.
 
-```mdx
----
-title: "My New Finding"
-summary: "One-sentence overview."
-publishedAt: 2026-12-09
-tags: ["linux", "homelab"]
-draft: false
----
+### Multi-Page Guides (Sub-Pages)
+
+Organize a topic into an overview page plus sub-pages using folders under `src/content/findings/`:
+
+```text
+src/content/findings/
+└── homelab/
+    ├── index.mdx     → /findings/homelab
+    ├── router.mdx    → /findings/homelab/router
+    └── docker.mdx    → /findings/homelab/docker
 ```
 
+Create them directly from the CLI:
+
+```bash
+# 1. Create the overview page
+npm run new:blog -- --title "Homelab" --overview --summary "My Linux homelab setup." --tags "homelab,linux"
+
+# 2. Create ordered sub-pages (auto-creates homelab/index.mdx if missing)
+npm run new:blog -- --title "Router" --parent "homelab" --order 1 --summary "DNS, firewall, and VLANs." --tags "homelab,networking"
+npm run new:blog -- --title "Docker" --parent "homelab" --order 2 --summary "Containers, compose stacks, and storage." --tags "homelab,docker"
+```
+
+- Sub-pages get automatic **breadcrumbs**, a **sidebar page switcher**, **Next / Previous** pagination, and a **Sub-pages** grid on the overview page.
 - Set `draft: true` while writing: drafts appear in `npm run dev` and are automatically excluded from production builds (`npm run build` / GitHub Pages).
-- New published posts automatically appear in the homepage **Current Blogs** carousel, `/findings`, `/rss.xml`, and Pagefind search.
 
 ---
 
 ## Adding a New Project
-
-Run the interactive generator:
 
 ```bash
 npm run new:project

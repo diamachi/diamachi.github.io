@@ -3,9 +3,10 @@ import type { MarkdownHeading } from 'astro';
 
 import ReadingProgress from '@/components/layout/ReadingProgress.astro';
 import CodeCopy from '@/components/ui/CodeCopy.astro';
+import SubPageList from '@/components/ui/SubPageList.astro';
 import TagBadge from '@/components/ui/TagBadge.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import type { FindingEntry } from '@/utils/content';
+import type { FindingEntry, FindingHierarchy } from '@/utils/content';
 import { formatDate } from '@/utils/formatDate';
 import { getReadingTime } from '@/utils/readingTime';
 import { withBase } from '@/utils/url';
@@ -13,12 +14,19 @@ import { withBase } from '@/utils/url';
 interface Props {
   finding: FindingEntry;
   headings: MarkdownHeading[];
+  hierarchy?: FindingHierarchy;
 }
 
-const { finding, headings } = Astro.props;
+const { finding, headings, hierarchy } = Astro.props;
 const { title, summary, publishedAt, updatedAt, tags } = finding.data;
 const readingTime = getReadingTime(finding.body);
 const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+
+const parent = hierarchy?.parent ?? null;
+const children = hierarchy?.children ?? [];
+const siblings = hierarchy?.siblings ?? [];
+const prev = hierarchy?.prev ?? null;
+const next = hierarchy?.next ?? null;
 ---
 
 <BaseLayout
@@ -33,13 +41,29 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
   <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-12">
     <article class="min-w-0" data-pagefind-body>
       <header class="mb-10 space-y-4 border-b border-[var(--border-subtle)] pb-8">
-        <a
-          href={withBase('/findings')}
-          data-pagefind-ignore
-          class="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
-        >
-          ← All findings
-        </a>
+        <nav aria-label="Breadcrumb" data-pagefind-ignore class="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
+          <a
+            href={withBase('/findings')}
+            class="transition-colors duration-150 hover:text-[var(--accent)]"
+          >
+            Findings
+          </a>
+          {
+            parent && (
+              <>
+                <span aria-hidden="true" class="text-[var(--text-faint)]">/</span>
+                <a
+                  href={withBase(`/findings/${parent.id}`)}
+                  class="transition-colors duration-150 hover:text-[var(--accent)]"
+                >
+                  {parent.data.title}
+                </a>
+              </>
+            )
+          }
+          <span aria-hidden="true" class="text-[var(--text-faint)]">/</span>
+          <span class="text-[var(--text-primary)]">{title}</span>
+        </nav>
 
         <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs text-[var(--text-faint)]">
           <time datetime={publishedAt.toISOString()}>{formatDate(publishedAt)}</time>
@@ -77,34 +101,77 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
       <div class="prose-editorial" data-article-body>
         <slot />
       </div>
+
+      <SubPageList children={children} prev={prev} next={next} />
     </article>
 
     <CodeCopy />
 
     {
-      tocHeadings.length > 0 && (
+      (tocHeadings.length > 0 || siblings.length > 0) && (
         <aside class="hidden lg:block" data-pagefind-ignore>
-          <nav
-            aria-label="Table of contents"
-            class="sticky top-24 space-y-3 border-l border-[var(--border-subtle)] pl-4"
-          >
-            <p class="font-mono text-xs uppercase tracking-wider text-[var(--text-faint)]">
-              On this page
-            </p>
-            <ul class="space-y-2 text-sm">
-              {tocHeadings.map((heading) => (
-                <li class={heading.depth === 3 ? 'pl-3' : ''}>
-                  <a
-                    href={`#${heading.slug}`}
-                    data-toc-link={heading.slug}
-                    class="block text-xs leading-snug text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text-primary)]"
-                  >
-                    {heading.text}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <div class="sticky top-24 space-y-8">
+            {siblings.length > 0 && (
+              <nav
+                aria-label="Section pages"
+                class="space-y-3 border-l border-[var(--border-subtle)] pl-4"
+              >
+                <p class="font-mono text-xs uppercase tracking-wider text-[var(--text-faint)]">
+                  {parent ? parent.data.title : 'Pages'}
+                </p>
+                <ul class="space-y-2 text-xs">
+                  {parent && (
+                    <li>
+                      <a
+                        href={withBase(`/findings/${parent.id}`)}
+                        class="block text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+                      >
+                        Overview
+                      </a>
+                    </li>
+                  )}
+                  {siblings.map((item) => (
+                    <li>
+                      <a
+                        href={withBase(`/findings/${item.id}`)}
+                        class={`block transition-colors duration-150 ${
+                          item.id === finding.id
+                            ? 'font-medium text-[var(--accent)]'
+                            : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        {item.data.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+
+            {tocHeadings.length > 0 && (
+              <nav
+                aria-label="Table of contents"
+                class="space-y-3 border-l border-[var(--border-subtle)] pl-4"
+              >
+                <p class="font-mono text-xs uppercase tracking-wider text-[var(--text-faint)]">
+                  On this page
+                </p>
+                <ul class="space-y-2 text-sm">
+                  {tocHeadings.map((heading) => (
+                    <li class={heading.depth === 3 ? 'pl-3' : ''}>
+                      <a
+                        href={`#${heading.slug}`}
+                        data-toc-link={heading.slug}
+                        class="block text-xs leading-snug text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+                      >
+                        {heading.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+          </div>
         </aside>
       )
     }

@@ -12,6 +12,22 @@ function slugify(value) {
     .replace(/^-+|-+$/g, '');
 }
 
+function slugifyPath(value) {
+  return value
+    .split('/')
+    .map((segment) => slugify(segment))
+    .filter(Boolean)
+    .join('/');
+}
+
+function toTitleCase(slug) {
+  return slug
+    .split('-')
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
 function escapeYaml(value) {
   return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 }
@@ -65,13 +81,14 @@ async function promptIfMissing(rl, currentValue, label, fallback = '') {
   return answer || fallback;
 }
 
-function buildBlogMdx({ title, summary, date, tags, draft }) {
+function buildBlogMdx({ title, summary, date, tags, order, draft }) {
   const tagList = tags.map((tag) => `"${escapeYaml(tag)}"`).join(', ');
+  const orderLine = order !== undefined ? `\norder: ${order}` : '';
   return `---
 title: "${escapeYaml(title)}"
 summary: "${escapeYaml(summary)}"
 publishedAt: ${date}
-tags: [${tagList}]
+tags: [${tagList}]${orderLine}
 draft: ${draft}
 ---
 
@@ -110,6 +127,28 @@ Describe what **${title}** does and why you built it.
 `;
 }
 
+async function ensureParentOverview({ baseDir, parentPath, date, tags, draft }) {
+  const indexFile = path.join(baseDir, parentPath, 'index.mdx');
+  const flatFile = path.join(baseDir, `${parentPath}.mdx`);
+  if ((await fileExists(indexFile)) || (await fileExists(flatFile))) {
+    return null;
+  }
+
+  const folderName = parentPath.split('/').pop() || parentPath;
+  const overviewTitle = toTitleCase(folderName);
+  const overviewContent = buildBlogMdx({
+    title: overviewTitle,
+    summary: `Overview and sub-pages for ${overviewTitle}.`,
+    date,
+    tags,
+    draft,
+  });
+
+  await mkdir(path.dirname(indexFile), { recursive: true });
+  await writeFile(indexFile, overviewContent, 'utf8');
+  return path.relative(process.cwd(), indexFile);
+}
+
 async function main() {
   const { flags, positionals } = parseArgs(process.argv.slice(2));
   const today = new Date().toISOString().slice(0, 10);
@@ -136,18 +175,26 @@ async function main() {
       throw new Error('Could not derive a valid slug from title.');
     }
 
-    const targetDir =
-      kind === 'blog'
-        ? path.join(process.cwd(), 'src', 'content', 'findings')
-        : path.join(process.cwd(), 'src', 'content', 'projects');
-    const filePath = path.join(targetDir, `${slug}.mdx`);
-
-    if (await fileExists(filePath)) {
-      throw new Error(`File already exists: ${path.relative(process.cwd(), filePath)}`);
-    }
-
-    let content = '';
     if (kind === 'blog') {
+      const baseDir = path.join(process.cwd(), 'src', 'content', 'findings');
+      const parentInput = await promptIfMissing(
+        rl,
+        flags.parent ?? (titleArg ? '' : undefined),
+        'Parent folder for sub-page (optional, e.g. homelab)',
+        '',
+      );
+      const parentPath = parentInput ? slugifyPath(parentInput) : '';
+      const isOverview = flags.overview === 'true';
+
+      const relativeTarget = isOverview
+        ? path.join(parentPath, slug, 'index.mdx')
+        : path.join(parentPath, `${slug}.mdx`);
+      const filePath = path.join(baseDir, relativeTarget);
+
+      if (await fileExists(filePath)) {
+        throw new Error(`File already exists: ${path.relative(process.cwd(), filePath)}`);
+      }
+
       const summary = await promptIfMissing(
         rl,
         flags.summary,
@@ -155,50 +202,82 @@ async function main() {
         'Notes and discoveries from building and debugging.',
       );
       const rawTags = await promptIfMissing(rl, flags.tags, 'Tags (comma-separated)', 'engineering');
+      const parsedTags = parseTags(rawTags);
       const draft = flags.draft === 'true';
-      content = buildBlogMdx({
+      const parsedOrder =
+        flags.order !== undefined && Number.isInteger(Number(flags.order))
+          ? Number(flags.order)
+          : undefined;
+      const date = flags.date || today;
+
+      if (parentPath) {
+        const createdParent = await ensureParentOverview({
+          baseDir,
+          parentPath,
+          date,
+          tags: parsedTags,
+          draft,
+        });
+        if (createdParent) {
+          console.log(`Created parent overview ${createdParent}`);
+        }
+      }
+
+      const content = buildBlogMdx({
         title,
         summary,
-        date: flags.date || today,
-        tags: parseTags(rawTags),
+        date,
+        tags: parsedTags,
+        order: parsedOrder,
         draft,
       });
-    } else {
-      const description = await promptIfMissing(
-        rl,
-        flags.description,
-        'Short description',
-        'A brief overview of the project.',
-      );
-      const rawTags = await promptIfMissing(rl, flags.tags, 'Tags (comma-separated)', 'typescript');
-      const repoUrl = await promptIfMissing(
-        rl,
-        flags.repo,
-        'GitHub repo URL (optional)',
-        `https://github.com/diamachi/${slug}`,
-      );
-      const liveUrl = await promptIfMissing(
-        rl,
-        flags.live ?? (titleArg ? '' : undefined),
-        'Live demo URL (optional)',
-        '',
-      );
-      const featuredAnswer = await promptIfMissing(
-        rl,
-        flags.featured,
-        'Feature on homepage? (true/false)',
-        'true',
-      );
-      content = buildProjectMdx({
-        title,
-        description,
-        date: flags.date || today,
-        featured: featuredAnswer.toLowerCase() === 'true',
-        tags: parseTags(rawTags),
-        repoUrl,
-        liveUrl,
-      });
+
+      await mkdir(path.dirname(filePath), { recursive: true });
+      await writeFile(filePath, content, 'utf8');
+      console.log(`Created ${path.relative(process.cwd(), filePath)}`);
+      return;
     }
+
+    const targetDir = path.join(process.cwd(), 'src', 'content', 'projects');
+    const filePath = path.join(targetDir, `${slug}.mdx`);
+    if (await fileExists(filePath)) {
+      throw new Error(`File already exists: ${path.relative(process.cwd(), filePath)}`);
+    }
+
+    const description = await promptIfMissing(
+      rl,
+      flags.description,
+      'Short description',
+      'A brief overview of the project.',
+    );
+    const rawTags = await promptIfMissing(rl, flags.tags, 'Tags (comma-separated)', 'typescript');
+    const repoUrl = await promptIfMissing(
+      rl,
+      flags.repo,
+      'GitHub repo URL (optional)',
+      `https://github.com/diamachi/${slug}`,
+    );
+    const liveUrl = await promptIfMissing(
+      rl,
+      flags.live ?? (titleArg ? '' : undefined),
+      'Live demo URL (optional)',
+      '',
+    );
+    const featuredAnswer = await promptIfMissing(
+      rl,
+      flags.featured,
+      'Feature on homepage? (true/false)',
+      'true',
+    );
+    const content = buildProjectMdx({
+      title,
+      description,
+      date: flags.date || today,
+      featured: featuredAnswer.toLowerCase() === 'true',
+      tags: parseTags(rawTags),
+      repoUrl,
+      liveUrl,
+    });
 
     await mkdir(targetDir, { recursive: true });
     await writeFile(filePath, content, 'utf8');

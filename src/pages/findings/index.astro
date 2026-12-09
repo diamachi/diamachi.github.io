@@ -3,10 +3,17 @@ import Reveal from '@/components/motion/Reveal.astro';
 import PostRow from '@/components/ui/PostRow.astro';
 import { SITE } from '@/data/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getPublishedFindings, getUniqueTags } from '@/utils/content';
+import {
+  getChildFindingsMap,
+  getPublishedFindings,
+  getTopLevelFindings,
+  getUniqueTags,
+} from '@/utils/content';
 
-const findings = await getPublishedFindings();
-const tags = getUniqueTags(findings);
+const allFindings = await getPublishedFindings();
+const findings = getTopLevelFindings(allFindings);
+const childMap = getChildFindingsMap(allFindings);
+const tags = getUniqueTags(allFindings);
 ---
 
 <BaseLayout
@@ -80,9 +87,21 @@ const tags = getUniqueTags(findings);
     <div id="search-results" class="hidden space-y-3" aria-live="polite"></div>
 
     <!-- Default Tag-Filterable Findings List -->
-    <div class="space-y-3" data-findings-list>
-      {findings.map((finding) => <PostRow finding={finding} />)}
-    </div>
+    {
+      findings.length === 0 ? (
+        <div class="surface-card rounded-xl p-8 text-center">
+          <p class="font-mono text-sm text-[var(--text-muted)]">
+            No findings published yet.
+          </p>
+        </div>
+      ) : (
+        <div class="space-y-3" data-findings-list>
+          {findings.map((finding) => (
+            <PostRow finding={finding} subPages={childMap.get(finding.id) ?? []} />
+          ))}
+        </div>
+      )
+    }
 
     <p class="hidden py-8 text-center font-mono text-sm text-[var(--text-muted)]" data-finding-empty>
       No findings match your current filter.
