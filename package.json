@@ -8,6 +8,9 @@
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "check": "astro check",
+    "new": "node scripts/newContent.mjs",
+    "new:blog": "node scripts/newContent.mjs blog",
+    "new:project": "node scripts/newContent.mjs project",
     "astro": "astro"
   },
   "dependencies": {
