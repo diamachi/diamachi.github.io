@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0B0C0E" />
+  <radialGradient id="glow" cx="0.5" cy="0.1" r="0.65">
+    <stop offset="0%" stop-color="#E5A95D" stop-opacity="0.22" />
+    <stop offset="100%" stop-color="#0B0C0E" stop-opacity="0" />
+  </radialGradient>
+  <rect width="1200" height="630" fill="url(#glow)" />
+  <rect x="48" y="48" width="1104" height="534" rx="24" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2" fill="#FFFFFF" fill-opacity="0.02" />
+  <circle cx="108" cy="116" r="8" fill="#E5A95D" />
+  <text x="132" y="124" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24">
+    diamachi.web // engineering &amp; findings
+  </text>
+  <text x="100" y="300" fill="#F4F4F5" font-family="system-ui, -apple-system, sans-serif" font-size="68" font-weight="700" letter-spacing="-1.5">
+    Diamachi
+  </text>
+  <text x="100" y="368" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="32">
+    Systems, web performance, and technical findings.
+  </text>
+  <rect x="100" y="446" width="176" height="44" rx="10" fill="#E5A95D" fill-opacity="0.12" stroke="#E5A95D" stroke-opacity="0.4" />
+  <text x="124" y="475" fill="#E5A95D" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20">
+    #astro #web
+  </text>
+</svg>

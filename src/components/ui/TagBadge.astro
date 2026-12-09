@@ -1,0 +1,30 @@
+---
+interface Props {
+  label: string;
+  href?: string;
+  active?: boolean;
+  size?: 'sm' | 'md';
+}
+
+const { label, href, active = false, size = 'sm' } = Astro.props;
+
+const baseClasses =
+  'inline-flex items-center rounded-md border font-mono transition-colors duration-150';
+const sizeClasses = size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-xs';
+const stateClasses = active
+  ? 'border-[var(--border-accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+  : 'border-[var(--border-subtle)] bg-white/[0.02] text-[var(--text-muted)]';
+---
+
+{
+  href ? (
+    <a
+      href={href}
+      class={`${baseClasses} ${sizeClasses} ${stateClasses} hover:border-[var(--border-accent)] hover:text-[var(--text-primary)]`}
+    >
+      #{label}
+    </a>
+  ) : (
+    <span class={`${baseClasses} ${sizeClasses} ${stateClasses}`}>#{label}</span>
+  )
+}

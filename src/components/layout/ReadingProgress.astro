@@ -1,0 +1,47 @@
+<div
+  id="reading-progress"
+  aria-hidden="true"
+  class="pointer-events-none fixed inset-x-0 top-16 z-30 h-[2px] origin-left scale-x-0 bg-[var(--accent)] opacity-85"
+></div>
+
+<script>
+  let cleanup: (() => void) | undefined;
+
+  function initReadingProgress(): void {
+    const bar = document.getElementById('reading-progress');
+    if (!bar) return;
+
+    let rafId = 0;
+
+    const update = (): void => {
+      rafId = 0;
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      bar.style.transform = `scaleX(${progress})`;
+    };
+
+    const onScroll = (): void => {
+      if (rafId === 0) {
+        rafId = window.requestAnimationFrame(update);
+      }
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    cleanup = () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }
+
+  document.addEventListener('astro:page-load', initReadingProgress);
+  document.addEventListener('astro:before-swap', () => {
+    cleanup?.();
+    cleanup = undefined;
+  });
+</script>

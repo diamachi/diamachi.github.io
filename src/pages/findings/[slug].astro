@@ -1,0 +1,25 @@
+---
+import { render } from 'astro:content';
+
+import PostLayout from '@/layouts/PostLayout.astro';
+import { getPublishedFindings, type FindingEntry } from '@/utils/content';
+
+export async function getStaticPaths() {
+  const findings = await getPublishedFindings();
+  return findings.map((finding) => ({
+    params: { slug: finding.id },
+    props: { finding },
+  }));
+}
+
+interface Props {
+  finding: FindingEntry;
+}
+
+const { finding } = Astro.props;
+const { Content, headings } = await render(finding);
+---
+
+<PostLayout finding={finding} headings={headings}>
+  <Content />
+</PostLayout>

@@ -1,0 +1,44 @@
+---
+import BaseHead from '@/components/layout/BaseHead.astro';
+import Footer from '@/components/layout/Footer.astro';
+import Navbar from '@/components/layout/Navbar.astro';
+import '@/styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  publishedAt?: Date;
+  updatedAt?: Date;
+}
+
+const { title, description, image, type, publishedAt, updatedAt } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      title={title}
+      description={description}
+      image={image}
+      type={type}
+      publishedAt={publishedAt}
+      updatedAt={updatedAt}
+    />
+  </head>
+  <body class="flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[var(--accent)] focus:px-3 focus:py-1.5 focus:text-sm focus:font-medium focus:text-zinc-950"
+    >
+      Skip to content
+    </a>
+    <Navbar />
+    <main id="main-content" class="mx-auto w-full max-w-5xl flex-1 px-4 py-12 sm:px-6 sm:py-16">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

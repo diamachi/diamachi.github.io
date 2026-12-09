@@ -1,0 +1,164 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+import ReadingProgress from '@/components/layout/ReadingProgress.astro';
+import CodeCopy from '@/components/ui/CodeCopy.astro';
+import TagBadge from '@/components/ui/TagBadge.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import type { FindingEntry } from '@/utils/content';
+import { formatDate } from '@/utils/formatDate';
+import { getReadingTime } from '@/utils/readingTime';
+import { withBase } from '@/utils/url';
+
+interface Props {
+  finding: FindingEntry;
+  headings: MarkdownHeading[];
+}
+
+const { finding, headings } = Astro.props;
+const { title, summary, publishedAt, updatedAt, tags } = finding.data;
+const readingTime = getReadingTime(finding.body);
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+<BaseLayout
+  title={`${title} — Findings`}
+  description={summary}
+  type="article"
+  publishedAt={publishedAt}
+  updatedAt={updatedAt}
+>
+  <ReadingProgress />
+
+  <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-12">
+    <article class="min-w-0" data-pagefind-body>
+      <header class="mb-10 space-y-4 border-b border-[var(--border-subtle)] pb-8">
+        <a
+          href={withBase('/findings')}
+          data-pagefind-ignore
+          class="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
+        >
+          ← All findings
+        </a>
+
+        <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs text-[var(--text-faint)]">
+          <time datetime={publishedAt.toISOString()}>{formatDate(publishedAt)}</time>
+          {
+            updatedAt && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>Updated {formatDate(updatedAt)}</span>
+              </>
+            )
+          }
+          <span aria-hidden="true">·</span>
+          <span>{readingTime}</span>
+        </div>
+
+        <h1 class="text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+          {title}
+        </h1>
+        <p class="text-base leading-relaxed text-[var(--text-muted)]">{summary}</p>
+
+        {
+          tags.length > 0 && (
+            <div class="flex flex-wrap gap-1.5 pt-1" data-pagefind-ignore>
+              {tags.map((tag) => (
+                <TagBadge
+                  label={tag}
+                  href={`${withBase('/findings')}?tag=${encodeURIComponent(tag)}`}
+                />
+              ))}
+            </div>
+          )
+        }
+      </header>
+
+      <div class="prose-editorial" data-article-body>
+        <slot />
+      </div>
+    </article>
+
+    <CodeCopy />
+
+    {
+      tocHeadings.length > 0 && (
+        <aside class="hidden lg:block" data-pagefind-ignore>
+          <nav
+            aria-label="Table of contents"
+            class="sticky top-24 space-y-3 border-l border-[var(--border-subtle)] pl-4"
+          >
+            <p class="font-mono text-xs uppercase tracking-wider text-[var(--text-faint)]">
+              On this page
+            </p>
+            <ul class="space-y-2 text-sm">
+              {tocHeadings.map((heading) => (
+                <li class={heading.depth === 3 ? 'pl-3' : ''}>
+                  <a
+                    href={`#${heading.slug}`}
+                    data-toc-link={heading.slug}
+                    class="block text-xs leading-snug text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+                  >
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<script>
+  let cleanup: (() => void) | undefined;
+
+  function initTocHighlight(): void {
+    const tocLinks = document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]');
+    if (tocLinks.length === 0 || !('IntersectionObserver' in window)) return;
+
+    const linkMap = new Map<string, HTMLAnchorElement>();
+    tocLinks.forEach((link) => {
+      const slug = link.dataset.tocLink;
+      if (slug) linkMap.set(slug, link);
+    });
+
+    const setActive = (slug: string): void => {
+      linkMap.forEach((link, key) => {
+        if (key === slug) {
+          link.classList.add('text-[var(--accent)]', 'font-medium');
+          link.classList.remove('text-[var(--text-muted)]');
+        } else {
+          link.classList.remove('text-[var(--accent)]', 'font-medium');
+          link.classList.add('text-[var(--text-muted)]');
+        }
+      });
+    };
+
+    const tocObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.target.id) {
+            setActive(entry.target.id);
+            break;
+          }
+        }
+      },
+      { rootMargin: '-80px 0px -65% 0px', threshold: 0 },
+    );
+
+    linkMap.forEach((_, slug) => {
+      const heading = document.getElementById(slug);
+      if (heading) tocObserver.observe(heading);
+    });
+
+    cleanup = () => tocObserver.disconnect();
+  }
+
+  document.addEventListener('astro:page-load', initTocHighlight);
+  document.addEventListener('astro:before-swap', () => {
+    cleanup?.();
+    cleanup = undefined;
+  });
+</script>

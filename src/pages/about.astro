@@ -1,0 +1,111 @@
+---
+import Reveal from '@/components/motion/Reveal.astro';
+import TagBadge from '@/components/ui/TagBadge.astro';
+import { SITE } from '@/data/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { withBase } from '@/utils/url';
+---
+
+<BaseLayout
+  title={`About — ${SITE.name}`}
+  description={`About ${SITE.name}: engineering focus, stack, setup, and links.`}
+>
+  <div class="space-y-14">
+    <Reveal>
+      <header class="max-w-2xl space-y-4">
+        <p class="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">About</p>
+        <h1 class="text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+          Engineering with a bias for speed and clarity.
+        </h1>
+        <p class="text-base leading-relaxed text-[var(--text-muted)]">
+          {SITE.tagline} This site serves as a compact home for shipped projects and technical
+          findings—notes written while debugging systems, profiling browsers, and simplifying
+          infrastructure.
+        </p>
+      </header>
+    </Reveal>
+
+    <Reveal delay={60}>
+      <section aria-labelledby="stack-heading" class="space-y-5">
+        <h2 id="stack-heading" class="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+          Stack &amp; Setup
+        </h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+          {
+            SITE.stack.map((group) => (
+              <div class="surface-card rounded-xl p-5">
+                <h3 class="mb-3 font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+                  {group.area}
+                </h3>
+                <div class="flex flex-wrap gap-2">
+                  {group.items.map((item) => (
+                    <TagBadge label={item.toLowerCase()} size="md" />
+                  ))}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+    </Reveal>
+
+    <Reveal delay={120}>
+      <section aria-labelledby="principles-heading" class="space-y-5">
+        <h2
+          id="principles-heading"
+          class="text-xl font-semibold tracking-tight text-[var(--text-primary)]"
+        >
+          Working Principles
+        </h2>
+        <div class="surface-card grid gap-6 rounded-xl p-6 sm:grid-cols-3">
+          <div class="space-y-1.5">
+            <p class="font-mono text-xs text-[var(--accent)]">01 / MEASURE FIRST</p>
+            <p class="text-sm text-[var(--text-muted)]">
+              Profile before optimizing. Real bottlenecks rarely match intuition.
+            </p>
+          </div>
+          <div class="space-y-1.5">
+            <p class="font-mono text-xs text-[var(--accent)]">02 / SHIP LESS JS</p>
+            <p class="text-sm text-[var(--text-muted)]">
+              Default to semantic HTML and CSS; reach for client scripts only when earned.
+            </p>
+          </div>
+          <div class="space-y-1.5">
+            <p class="font-mono text-xs text-[var(--accent)]">03 / WRITE IT DOWN</p>
+            <p class="text-sm text-[var(--text-muted)]">
+              Every tricky failure mode becomes a short finding so future debugging takes minutes.
+            </p>
+          </div>
+        </div>
+      </section>
+    </Reveal>
+
+    <Reveal delay={160}>
+      <section aria-labelledby="connect-heading" class="space-y-4">
+        <h2
+          id="connect-heading"
+          class="text-xl font-semibold tracking-tight text-[var(--text-primary)]"
+        >
+          Elsewhere &amp; Contact
+        </h2>
+        <p class="max-w-xl text-sm text-[var(--text-muted)]">
+          {SITE.availability}. Reach out directly or follow updates via RSS.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a
+            href={`mailto:${SITE.email}`}
+            class="inline-flex items-center rounded-lg border border-[var(--border-accent)] bg-[var(--accent-soft)] px-4 py-2 font-mono text-xs text-[var(--accent)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-zinc-950"
+          >
+            {SITE.email}
+          </a>
+          <a
+            href={withBase('/rss.xml')}
+            class="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-white/[0.03] px-4 py-2 font-mono text-xs text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-accent)]"
+          >
+            Subscribe via RSS
+          </a>
+        </div>
+      </section>
+    </Reveal>
+  </div>
+</BaseLayout>

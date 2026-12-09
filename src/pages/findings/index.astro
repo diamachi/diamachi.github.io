@@ -1,0 +1,296 @@
+---
+import Reveal from '@/components/motion/Reveal.astro';
+import PostRow from '@/components/ui/PostRow.astro';
+import { SITE } from '@/data/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPublishedFindings, getUniqueTags } from '@/utils/content';
+
+const findings = await getPublishedFindings();
+const tags = getUniqueTags(findings);
+---
+
+<BaseLayout
+  title={`Findings — ${SITE.name}`}
+  description="Technical notes, engineering discoveries, and debugging write-ups."
+>
+  <div class="space-y-10">
+    <Reveal>
+      <header class="space-y-3">
+        <p class="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">Findings</p>
+        <h1 class="text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+          Notes &amp; Deep Dives
+        </h1>
+        <p class="max-w-2xl text-base text-[var(--text-muted)]">
+          Short, searchable field notes on systems, browser performance, and tooling.
+        </p>
+      </header>
+    </Reveal>
+
+    <!-- Search & Tag Controls -->
+    <section aria-label="Search and filter findings" class="space-y-4">
+      <div class="relative">
+        <label for="findings-search" class="sr-only">Search findings</label>
+        <input
+          id="findings-search"
+          type="search"
+          placeholder="Search findings (full-text via Pagefind)..."
+          autocomplete="off"
+          class="w-full rounded-xl border border-[var(--border-subtle)] bg-white/[0.03] px-4 py-2.5 pr-20 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:border-[var(--border-accent)] focus:outline-none"
+        />
+        <span
+          class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded border border-[var(--border-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-faint)]"
+          aria-hidden="true"
+        >
+          /
+        </span>
+      </div>
+
+      {
+        tags.length > 0 && (
+          <div
+            class="flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label="Filter findings by tag"
+            data-finding-filters
+          >
+            <button
+              type="button"
+              data-filter-tag="all"
+              aria-pressed="true"
+              class="rounded-md border border-[var(--border-accent)] bg-[var(--accent-soft)] px-2.5 py-1 font-mono text-xs text-[var(--accent)] transition-colors duration-150"
+            >
+              all ({findings.length})
+            </button>
+            {tags.map((tag) => (
+              <button
+                type="button"
+                data-filter-tag={tag}
+                aria-pressed="false"
+                class="rounded-md border border-[var(--border-subtle)] bg-white/[0.02] px-2.5 py-1 font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 hover:border-[var(--border-accent)] hover:text-[var(--text-primary)]"
+              >
+                #{tag}
+              </button>
+            ))}
+          </div>
+        )
+      }
+    </section>
+
+    <!-- Pagefind Search Results -->
+    <div id="search-results" class="hidden space-y-3" aria-live="polite"></div>
+
+    <!-- Default Tag-Filterable Findings List -->
+    <div class="space-y-3" data-findings-list>
+      {findings.map((finding) => <PostRow finding={finding} />)}
+    </div>
+
+    <p class="hidden py-8 text-center font-mono text-sm text-[var(--text-muted)]" data-finding-empty>
+      No findings match your current filter.
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  interface PagefindResultData {
+    url: string;
+    meta?: { title?: string };
+    excerpt?: string;
+  }
+
+  interface PagefindSearchHit {
+    data: () => Promise<PagefindResultData>;
+  }
+
+  interface PagefindClient {
+    init: () => Promise<void>;
+    debouncedSearch: (
+      query: string,
+      options?: Record<string, unknown>,
+      debounceMs?: number,
+    ) => Promise<{ results: PagefindSearchHit[] } | null>;
+  }
+
+  let cleanup: (() => void) | undefined;
+  let pagefindPromise: Promise<PagefindClient | null> | undefined;
+
+  function loadPagefind(): Promise<PagefindClient | null> {
+    if (pagefindPromise) return pagefindPromise;
+    const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+    const pagefindUrl = `${base}/pagefind/pagefind.js`;
+    pagefindPromise = import(/* @vite-ignore */ pagefindUrl)
+      .then(async (mod: PagefindClient) => {
+        await mod.init();
+        return mod;
+      })
+      .catch(() => null);
+    return pagefindPromise;
+  }
+
+  function initFindingsPage(): void {
+    const searchInput = document.getElementById('findings-search') as HTMLInputElement | null;
+    const searchResults = document.getElementById('search-results');
+    const filterRoot = document.querySelector<HTMLElement>('[data-finding-filters]');
+    const listRoot = document.querySelector<HTMLElement>('[data-findings-list]');
+    const emptyState = document.querySelector<HTMLElement>('[data-finding-empty]');
+    if (!searchInput || !searchResults || !listRoot) return;
+
+    const controller = new AbortController();
+    const buttons = filterRoot?.querySelectorAll<HTMLButtonElement>('[data-filter-tag]') ?? [];
+    const rows = listRoot.querySelectorAll<HTMLElement>('[data-tags]');
+    let activeTag = 'all';
+
+    const applyTagFilter = (selectedTag: string, syncUrl = true): void => {
+      activeTag = selectedTag;
+      let visibleCount = 0;
+
+      buttons.forEach((btn) => {
+        const active = btn.dataset.filterTag === selectedTag;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.classList.toggle('border-[var(--border-accent)]', active);
+        btn.classList.toggle('bg-[var(--accent-soft)]', active);
+        btn.classList.toggle('text-[var(--accent)]', active);
+        btn.classList.toggle('border-[var(--border-subtle)]', !active);
+        btn.classList.toggle('bg-white/[0.02]', !active);
+        btn.classList.toggle('text-[var(--text-muted)]', !active);
+      });
+
+      rows.forEach((row) => {
+        const itemTags = (row.dataset.tags ?? '').split(',').filter(Boolean);
+        const matches = selectedTag === 'all' || itemTags.includes(selectedTag);
+        row.classList.toggle('hidden', !matches);
+        if (matches) visibleCount += 1;
+      });
+
+      if (searchInput.value.trim() === '') {
+        emptyState?.classList.toggle('hidden', visibleCount > 0);
+      }
+
+      if (syncUrl) {
+        const url = new URL(window.location.href);
+        if (selectedTag === 'all') {
+          url.searchParams.delete('tag');
+        } else {
+          url.searchParams.set('tag', selectedTag);
+        }
+        window.history.replaceState({}, '', url);
+      }
+    };
+
+    const renderFallbackMatches = (query: string): void => {
+      const needle = query.toLowerCase();
+      let visibleCount = 0;
+      searchResults.classList.add('hidden');
+      listRoot.classList.remove('hidden');
+
+      rows.forEach((row) => {
+        const text = (row.textContent ?? '').toLowerCase();
+        const itemTags = (row.dataset.tags ?? '').split(',').filter(Boolean);
+        const tagMatches = activeTag === 'all' || itemTags.includes(activeTag);
+        const matches = tagMatches && text.includes(needle);
+        row.classList.toggle('hidden', !matches);
+        if (matches) visibleCount += 1;
+      });
+
+      emptyState?.classList.toggle('hidden', visibleCount > 0);
+    };
+
+    const handleSearch = async (): Promise<void> => {
+      const query = searchInput.value.trim();
+      if (!query) {
+        searchResults.innerHTML = '';
+        searchResults.classList.add('hidden');
+        listRoot.classList.remove('hidden');
+        applyTagFilter(activeTag, false);
+        return;
+      }
+
+      const client = await loadPagefind();
+      if (!client) {
+        renderFallbackMatches(query);
+        return;
+      }
+
+      const response = await client.debouncedSearch(query, {}, 150);
+      if (!response) return;
+
+      const resolved = await Promise.all(response.results.slice(0, 12).map((hit) => hit.data()));
+
+      listRoot.classList.add('hidden');
+      searchResults.classList.remove('hidden');
+      searchResults.innerHTML = '';
+
+      if (resolved.length === 0) {
+        emptyState?.classList.remove('hidden');
+        return;
+      }
+
+      emptyState?.classList.add('hidden');
+
+      for (const item of resolved) {
+        const card = document.createElement('a');
+        card.href = item.url;
+        card.className = 'surface-card-interactive block rounded-xl p-5';
+
+        const titleEl = document.createElement('h3');
+        titleEl.className = 'text-base font-semibold tracking-tight text-[var(--text-primary)]';
+        titleEl.textContent = item.meta?.title ?? item.url;
+
+        const excerptEl = document.createElement('p');
+        excerptEl.className = 'mt-1.5 text-sm leading-relaxed text-[var(--text-muted)] [&_mark]:rounded [&_mark]:bg-[var(--accent-soft)] [&_mark]:px-1 [&_mark]:text-[var(--accent)]';
+        excerptEl.innerHTML = item.excerpt ?? '';
+
+        card.append(titleEl, excerptEl);
+        searchResults.appendChild(card);
+      }
+    };
+
+    const initialTag = new URLSearchParams(window.location.search).get('tag') ?? 'all';
+    const hasInitial = Array.from(buttons).some((btn) => btn.dataset.filterTag === initialTag);
+    applyTagFilter(hasInitial ? initialTag : 'all', false);
+
+    buttons.forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        () => {
+          searchInput.value = '';
+          searchResults.classList.add('hidden');
+          listRoot.classList.remove('hidden');
+          applyTagFilter(btn.dataset.filterTag ?? 'all', true);
+        },
+        { signal: controller.signal },
+      );
+    });
+
+    searchInput.addEventListener('focus', () => void loadPagefind(), {
+      once: true,
+      signal: controller.signal,
+    });
+    searchInput.addEventListener('input', () => void handleSearch(), {
+      signal: controller.signal,
+    });
+
+    window.addEventListener(
+      'keydown',
+      (event: KeyboardEvent) => {
+        if (
+          event.key === '/' &&
+          document.activeElement !== searchInput &&
+          !(document.activeElement instanceof HTMLInputElement) &&
+          !(document.activeElement instanceof HTMLTextAreaElement)
+        ) {
+          event.preventDefault();
+          searchInput.focus();
+        }
+      },
+      { signal: controller.signal },
+    );
+
+    cleanup = () => controller.abort();
+  }
+
+  document.addEventListener('astro:page-load', initFindingsPage);
+  document.addEventListener('astro:before-swap', () => {
+    cleanup?.();
+    cleanup = undefined;
+  });
+</script>

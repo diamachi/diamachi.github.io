@@ -1,0 +1,79 @@
+---
+import { Image } from 'astro:assets';
+
+import TagBadge from '@/components/ui/TagBadge.astro';
+import type { ProjectEntry } from '@/utils/content';
+import { formatDate } from '@/utils/formatDate';
+import { withBase } from '@/utils/url';
+
+interface Props {
+  project: ProjectEntry;
+  bentoWide?: boolean;
+}
+
+const { project, bentoWide = false } = Astro.props;
+const { title, description, date, featured, tags, coverImage } = project.data;
+const href = withBase(`/projects/${project.id}`);
+---
+
+<article
+  class={`surface-card-interactive group relative flex flex-col justify-between rounded-xl p-5 sm:p-6 ${
+    bentoWide ? 'md:col-span-2' : ''
+  }`}
+  data-tags={tags.join(',')}
+>
+  <div class="space-y-4">
+    {
+      coverImage && (
+        <div class="overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-zinc-950">
+          <Image
+            src={coverImage}
+            alt={title}
+            width={800}
+            height={420}
+            class="h-44 w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          />
+        </div>
+      )
+    }
+
+    <div class="flex items-center justify-between gap-3">
+      <time
+        datetime={date.toISOString()}
+        class="font-mono text-xs text-[var(--text-faint)]"
+      >
+        {formatDate(date)}
+      </time>
+      {
+        featured && (
+          <span class="rounded-full border border-[var(--border-accent)] bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[11px] text-[var(--accent)]">
+            Featured
+          </span>
+        )
+      }
+    </div>
+
+    <div class="space-y-2">
+      <h3 class="text-lg font-semibold tracking-tight text-[var(--text-primary)] transition-colors duration-150 group-hover:text-[var(--accent)]">
+        <a href={href} class="after:absolute after:inset-0 focus:outline-none">
+          {title}
+        </a>
+      </h3>
+      <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+        {description}
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-6 flex flex-wrap items-center justify-between gap-3 pt-2">
+    <div class="flex flex-wrap gap-1.5">
+      {tags.map((tag) => <TagBadge label={tag} />)}
+    </div>
+    <span
+      class="font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 group-hover:text-[var(--accent)]"
+      aria-hidden="true"
+    >
+      Case study →
+    </span>
+  </div>
+</article>

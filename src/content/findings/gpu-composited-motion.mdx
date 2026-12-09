@@ -1,0 +1,53 @@
+---
+title: "Why Only Transform and Opacity Belong in UI Motion"
+summary: "A practical breakdown of browser layout, paint, and compositor stages—and how restricting animations to transform and opacity keeps frame times locked at 120fps."
+publishedAt: 2026-11-28
+tags: ["performance", "css", "browsers"]
+draft: false
+---
+
+import Callout from '@/components/ui/Callout.astro';
+
+When an animation stutters on a laptop with a 120Hz display, the culprit is almost always work happening on the **main thread** before the compositor ever sees a frame.
+
+## The Browser Rendering Pipeline
+
+Every frame flows through five stages:
+
+1. **JavaScript** — event handlers, state updates
+2. **Style** — matching selectors and resolving computed values
+3. **Layout** — calculating box geometry (`width`, `height`, `top`, `left`)
+4. **Paint** — rasterizing text, borders, shadows into layers
+5. **Composite** — combining GPU textures on screen
+
+Animating `height` or `margin-top` forces the browser back to **Layout** on every single tick, triggering downstream Paint work across sibling elements.
+
+<Callout type="note" title="Rule of Thumb">
+  If a CSS property changes box geometry, never transition it. Reach for `transform: scaleX()` or `transform: translateY()` instead.
+</Callout>
+
+## Replacing Width with `scaleX()`
+
+A common offender is a reading progress bar at the top of an article. Animating `width: 0% -> 100%` causes continuous layout invalidation. Instead, pin the element full-width and scale it from the left edge:
+
+```css
+.progress-bar {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+```
+
+Then update `bar.style.transform` inside `requestAnimationFrame`:
+
+```ts
+const progress = scrollable > 0 ? window.scrollY / scrollable : 0;
+bar.style.transform = `scaleX(${progress})`;
+```
+
+## Respecting Reduced Motion
+
+Smooth motion should never compromise comfort. Wrapping entrance reveals inside `@media (prefers-reduced-motion: no-preference)` ensures users who opt out see content immediately with zero transition delay.

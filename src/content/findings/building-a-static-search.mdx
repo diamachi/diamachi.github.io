@@ -1,0 +1,49 @@
+---
+title: "Building Zero-Backend Static Search with Pagefind"
+summary: "How build-time chunked search indexes deliver instant client-side full-text search on GitHub Pages without shipping a giant JSON payload."
+publishedAt: 2026-11-10
+updatedAt: 2026-11-14
+tags: ["astro", "search", "github-pages"]
+draft: false
+---
+
+import Callout from '@/components/ui/Callout.astro';
+
+Static sites hosted on GitHub Pages have no server runtime, which traditionally leaves two awkward choices for search: pay for a hosted third-party index or ship an entire `search.json` bundle to every visitor.
+
+## How Pagefind Solves the Payload Problem
+
+[Pagefind](https://pagefind.app/) runs as a post-build step over your generated `dist/` HTML directory. Instead of producing one monolithic index file, it splits the inverted index into small **prefix chunks** and compressed metadata fragments.
+
+- Initial page load fetches **0 KB** of search index data.
+- Focusing or typing in the search input lazy-loads the lightweight runtime (~30 KB).
+- Each query downloads only the tiny index chunks matching the typed word prefixes.
+
+<Callout type="tip" title="Scoping What Gets Indexed">
+  Add `data-pagefind-body` only to your article containers so navigation bars, footers, and tag index pages don't pollute search results.
+</Callout>
+
+## Wiring Pagefind with Astro `base` Paths
+
+When deploying to a GitHub Pages project repository (e.g., `https://user.github.io/repo-name/`), hardcoded `/pagefind/pagefind.js` imports will 404. Always resolve the script URL using `import.meta.env.BASE_URL`:
+
+```ts
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const pagefindUrl = `${base}/pagefind/pagefind.js`;
+const pagefind = await import(/* @vite-ignore */ pagefindUrl);
+await pagefind.init();
+```
+
+## Build Pipeline Order
+
+Because Pagefind inspects the final rendered HTML, your build script must run it *after* `astro build`:
+
+```json
+{
+  "scripts": {
+    "build": "astro build && pagefind --site dist"
+  }
+}
+```
+
+In local `astro dev`, `dist/pagefind` does not exist yet unless you have run a build at least once, so guard the dynamic `import()` with a `try/catch` and surface a clear fallback state.

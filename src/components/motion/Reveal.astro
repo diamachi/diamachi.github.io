@@ -1,0 +1,51 @@
+---
+interface Props {
+  delay?: number;
+  class?: string;
+}
+
+const { delay = 0, class: className = '' } = Astro.props;
+---
+
+<div
+  class={`reveal-item ${className}`}
+  data-reveal
+  style={delay > 0 ? `transition-delay: ${delay}ms;` : undefined}
+>
+  <slot />
+</div>
+
+<script>
+  let observer: IntersectionObserver | undefined;
+
+  function initReveals(): void {
+    const elements = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    if (elements.length === 0) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion || !('IntersectionObserver' in window)) {
+      elements.forEach((el) => el.setAttribute('data-revealed', 'true'));
+      return;
+    }
+
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.setAttribute('data-revealed', 'true');
+            observer?.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' },
+    );
+
+    elements.forEach((el) => observer?.observe(el));
+  }
+
+  document.addEventListener('astro:page-load', initReveals);
+  document.addEventListener('astro:before-swap', () => {
+    observer?.disconnect();
+    observer = undefined;
+  });
+</script>

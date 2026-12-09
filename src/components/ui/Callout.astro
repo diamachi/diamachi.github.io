@@ -1,0 +1,38 @@
+---
+interface Props {
+  type?: 'note' | 'tip' | 'warning';
+  title?: string;
+}
+
+const { type = 'note', title } = Astro.props;
+
+const styles = {
+  note: {
+    border: 'border-l-2 border-[var(--accent)] border-y border-r border-y-white/[0.08] border-r-white/[0.08]',
+    bg: 'bg-white/[0.025]',
+    label: title ?? 'Note',
+    accent: 'text-[var(--accent)]',
+  },
+  tip: {
+    border: 'border-l-2 border-emerald-400/80 border-y border-r border-y-white/[0.08] border-r-white/[0.08]',
+    bg: 'bg-emerald-500/[0.04]',
+    label: title ?? 'Tip',
+    accent: 'text-emerald-300',
+  },
+  warning: {
+    border: 'border-l-2 border-rose-400/80 border-y border-r border-y-white/[0.08] border-r-white/[0.08]',
+    bg: 'bg-rose-500/[0.04]',
+    label: title ?? 'Warning',
+    accent: 'text-rose-300',
+  },
+}[type];
+---
+
+<aside class={`my-6 rounded-r-lg px-4 py-3.5 ${styles.border} ${styles.bg}`}>
+  <p class={`mb-1.5 font-mono text-xs font-medium uppercase tracking-wider ${styles.accent}`}>
+    {styles.label}
+  </p>
+  <div class="text-sm leading-relaxed text-zinc-300 [&>p]:m-0">
+    <slot />
+  </div>
+</aside>

@@ -1,0 +1,67 @@
+---
+import { ClientRouter } from 'astro:transitions';
+
+import { SITE } from '@/data/site';
+import { withBase } from '@/utils/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  publishedAt?: Date;
+  updatedAt?: Date;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  image = '/og-default.svg',
+  type = 'website',
+  publishedAt,
+  updatedAt,
+} = Astro.props;
+
+const canonicalUrl = Astro.site
+  ? new URL(Astro.url.pathname, Astro.site)
+  : Astro.url;
+
+const resolvedImage = image.startsWith('http')
+  ? image
+  : Astro.site
+    ? new URL(withBase(image), Astro.site).toString()
+    : withBase(image);
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="generator" content={Astro.generator} />
+<meta name="theme-color" content="#0B0C0E" />
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+<link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title={`${SITE.name} — Findings RSS`}
+  href={withBase('/rss.xml')}
+/>
+
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={resolvedImage} />
+
+{publishedAt && <meta property="article:published_time" content={publishedAt.toISOString()} />}
+{updatedAt && <meta property="article:modified_time" content={updatedAt.toISOString()} />}
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={resolvedImage} />
+
+<ClientRouter />

@@ -1,0 +1,18 @@
+---
+title: "TermBench"
+description: "Reproducible CLI benchmarking harness for measuring cold start, memory RSS, and output throughput across terminal tools."
+date: 2026-05-11
+featured: false
+tags: ["go", "cli", "performance"]
+repoUrl: "https://github.com/example/termbench"
+---
+
+## Motivation
+
+Microbenchmarks often miss process startup, dynamic linker overhead, and PTY rendering costs. **TermBench** wraps `wait4` resource accounting with warm/cold cache controls to compare CLI binaries fairly.
+
+## Key Features
+
+- Measures wall time, user/sys CPU time, and peak resident set size (`ru_maxrss`).
+- Detects statistically significant regressions with Welch's t-test.
+- Exports clean Markdown tables and JSON artifacts for CI pull request comments.

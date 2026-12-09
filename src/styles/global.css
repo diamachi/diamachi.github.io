@@ -1,0 +1,250 @@
+@import "tailwindcss";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --bg-canvas: #0B0C0E;
+  --bg-elevated: #111317;
+  --bg-surface: rgba(255, 255, 255, 0.03);
+  --bg-surface-hover: rgba(255, 255, 255, 0.055);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --border-accent: rgba(229, 169, 93, 0.38);
+  --text-primary: #F4F4F5;
+  --text-muted: #A1A1AA;
+  --text-faint: #71717A;
+  --accent: #E5A95D;
+  --accent-hover: #F0BC78;
+  --accent-soft: rgba(229, 169, 93, 0.12);
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--bg-canvas);
+    background-image:
+      radial-gradient(ellipse 65% 40% at 50% -10%, rgba(229, 169, 93, 0.08), transparent 70%),
+      radial-gradient(ellipse 50% 35% at 85% 15%, rgba(255, 255, 255, 0.025), transparent 65%);
+    color: var(--text-primary);
+    line-height: 1.65;
+  }
+
+  ::selection {
+    background-color: rgba(229, 169, 93, 0.25);
+    color: var(--text-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Surface card utility */
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+}
+
+.surface-card-interactive {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+  transition:
+    transform 180ms var(--ease-snappy),
+    border-color 180ms var(--ease-snappy),
+    background-color 180ms var(--ease-snappy);
+}
+
+.surface-card-interactive:hover {
+  background-color: var(--bg-surface-hover);
+  border-color: var(--border-accent);
+}
+
+/* Editorial prose styles for MDX findings & project case studies */
+.prose-editorial {
+  color: #D4D4D8;
+  font-size: 1.03125rem;
+  line-height: 1.75;
+}
+
+.prose-editorial > * + * {
+  margin-top: 1.25rem;
+}
+
+.prose-editorial h2 {
+  margin-top: 2.75rem;
+  margin-bottom: 0.75rem;
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  scroll-margin-top: 5.5rem;
+}
+
+.prose-editorial h3 {
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  scroll-margin-top: 5.5rem;
+}
+
+.prose-editorial a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: rgba(229, 169, 93, 0.4);
+  text-underline-offset: 3px;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+.prose-editorial a:hover {
+  color: var(--accent-hover);
+  text-decoration-color: var(--accent-hover);
+}
+
+.prose-editorial strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.prose-editorial ul,
+.prose-editorial ol {
+  padding-left: 1.4rem;
+}
+
+.prose-editorial ul {
+  list-style-type: disc;
+}
+
+.prose-editorial ol {
+  list-style-type: decimal;
+}
+
+.prose-editorial li + li {
+  margin-top: 0.45rem;
+}
+
+.prose-editorial blockquote {
+  border-left: 2px solid var(--accent);
+  padding-left: 1rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.prose-editorial hr {
+  margin: 2.25rem 0;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.prose-editorial :not(pre) > code {
+  padding: 0.15em 0.4em;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.35rem;
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #F4F4F5;
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+.prose-editorial .code-block-wrapper {
+  position: relative;
+  margin: 1.5rem 0;
+}
+
+.prose-editorial pre.astro-code {
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  background-color: #0E1014 !important;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  overflow-x: auto;
+}
+
+.prose-editorial table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.prose-editorial th,
+.prose-editorial td {
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+}
+
+.prose-editorial th {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Scroll reveal & motion utilities (GPU-composited only) */
+@media (prefers-reduced-motion: no-preference) {
+  .surface-card-interactive:hover {
+    transform: translateY(-2px);
+  }
+
+  .reveal-item {
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 300ms var(--ease-snappy),
+      transform 300ms var(--ease-snappy);
+  }
+
+  .reveal-item[data-revealed="true"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 220ms;
+    animation-timing-function: var(--ease-snappy);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal-item {
+    opacity: 1;
+    transform: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0ms;
+  }
+}

@@ -1,0 +1,136 @@
+---
+import Reveal from '@/components/motion/Reveal.astro';
+import ProjectCard from '@/components/ui/ProjectCard.astro';
+import { SITE } from '@/data/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getSortedProjects, getUniqueTags } from '@/utils/content';
+
+const projects = await getSortedProjects();
+const tags = getUniqueTags(projects);
+---
+
+<BaseLayout
+  title={`Projects — ${SITE.name}`}
+  description="Engineering projects, open-source tools, and systems case studies."
+>
+  <div class="space-y-10">
+    <Reveal>
+      <header class="space-y-3">
+        <p class="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">Projects</p>
+        <h1 class="text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+          Selected Work
+        </h1>
+        <p class="max-w-2xl text-base text-[var(--text-muted)]">
+          Tools, experiments, and production systems with notes on architecture and trade-offs.
+        </p>
+      </header>
+    </Reveal>
+
+    {
+      tags.length > 0 && (
+        <div
+          class="flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label="Filter projects by tag"
+          data-project-filters
+        >
+          <button
+            type="button"
+            data-filter-tag="all"
+            aria-pressed="true"
+            class="filter-btn rounded-md border border-[var(--border-accent)] bg-[var(--accent-soft)] px-2.5 py-1 font-mono text-xs text-[var(--accent)] transition-colors duration-150"
+          >
+            all ({projects.length})
+          </button>
+          {tags.map((tag) => (
+            <button
+              type="button"
+              data-filter-tag={tag}
+              aria-pressed="false"
+              class="filter-btn rounded-md border border-[var(--border-subtle)] bg-white/[0.02] px-2.5 py-1 font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 hover:border-[var(--border-accent)] hover:text-[var(--text-primary)]"
+            >
+              #{tag}
+            </button>
+          ))}
+        </div>
+      )
+    }
+
+    <div class="grid gap-4 md:grid-cols-2" data-project-grid>
+      {projects.map((project) => <ProjectCard project={project} />)}
+    </div>
+
+    <p class="hidden py-8 text-center font-mono text-sm text-[var(--text-muted)]" data-project-empty>
+      No projects match this tag.
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  let cleanup: (() => void) | undefined;
+
+  function initProjectFilters(): void {
+    const filterRoot = document.querySelector<HTMLElement>('[data-project-filters]');
+    const grid = document.querySelector<HTMLElement>('[data-project-grid]');
+    const emptyState = document.querySelector<HTMLElement>('[data-project-empty]');
+    if (!filterRoot || !grid) return;
+
+    const controller = new AbortController();
+    const buttons = filterRoot.querySelectorAll<HTMLButtonElement>('[data-filter-tag]');
+    const cards = grid.querySelectorAll<HTMLElement>('[data-tags]');
+
+    const applyFilter = (selectedTag: string, syncUrl = true): void => {
+      let visibleCount = 0;
+
+      buttons.forEach((btn) => {
+        const active = btn.dataset.filterTag === selectedTag;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.classList.toggle('border-[var(--border-accent)]', active);
+        btn.classList.toggle('bg-[var(--accent-soft)]', active);
+        btn.classList.toggle('text-[var(--accent)]', active);
+        btn.classList.toggle('border-[var(--border-subtle)]', !active);
+        btn.classList.toggle('bg-white/[0.02]', !active);
+        btn.classList.toggle('text-[var(--text-muted)]', !active);
+      });
+
+      cards.forEach((card) => {
+        const itemTags = (card.dataset.tags ?? '').split(',').filter(Boolean);
+        const matches = selectedTag === 'all' || itemTags.includes(selectedTag);
+        card.classList.toggle('hidden', !matches);
+        if (matches) visibleCount += 1;
+      });
+
+      emptyState?.classList.toggle('hidden', visibleCount > 0);
+
+      if (syncUrl) {
+        const url = new URL(window.location.href);
+        if (selectedTag === 'all') {
+          url.searchParams.delete('tag');
+        } else {
+          url.searchParams.set('tag', selectedTag);
+        }
+        window.history.replaceState({}, '', url);
+      }
+    };
+
+    const initialTag = new URLSearchParams(window.location.search).get('tag') ?? 'all';
+    const hasInitial = Array.from(buttons).some((btn) => btn.dataset.filterTag === initialTag);
+    applyFilter(hasInitial ? initialTag : 'all', false);
+
+    buttons.forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        () => applyFilter(btn.dataset.filterTag ?? 'all', true),
+        { signal: controller.signal },
+      );
+    });
+
+    cleanup = () => controller.abort();
+  }
+
+  document.addEventListener('astro:page-load', initProjectFilters);
+  document.addEventListener('astro:before-swap', () => {
+    cleanup?.();
+    cleanup = undefined;
+  });
+</script>

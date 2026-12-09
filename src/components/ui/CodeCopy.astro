@@ -1,0 +1,59 @@
+<script>
+  let cleanup: (() => void) | undefined;
+
+  function initCodeCopy(): void {
+    const articleBody = document.querySelector<HTMLElement>('[data-article-body]');
+    if (!articleBody) return;
+
+    const controller = new AbortController();
+    const blocks = articleBody.querySelectorAll<HTMLPreElement>('pre.astro-code');
+
+    for (const pre of blocks) {
+      if (pre.parentElement?.classList.contains('code-block-wrapper')) continue;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-block-wrapper group';
+      pre.parentNode?.insertBefore(wrapper, pre);
+      wrapper.appendChild(pre);
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('data-pagefind-ignore', '');
+      button.setAttribute('aria-label', 'Copy code to clipboard');
+      button.className =
+        'absolute top-2.5 right-2.5 rounded-md border border-white/10 bg-[#14171C]/90 px-2.5 py-1 font-mono text-[11px] text-zinc-400 opacity-80 transition-colors duration-150 hover:border-[var(--border-accent)] hover:text-zinc-100 focus:opacity-100';
+      button.textContent = 'Copy';
+
+      let timerId = 0;
+      button.addEventListener(
+        'click',
+        async () => {
+          const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+          try {
+            await navigator.clipboard.writeText(code);
+            button.textContent = 'Copied';
+            button.classList.add('text-[var(--accent)]');
+            window.clearTimeout(timerId);
+            timerId = window.setTimeout(() => {
+              button.textContent = 'Copy';
+              button.classList.remove('text-[var(--accent)]');
+            }, 1600);
+          } catch {
+            button.textContent = 'Failed';
+          }
+        },
+        { signal: controller.signal },
+      );
+
+      wrapper.appendChild(button);
+    }
+
+    cleanup = () => controller.abort();
+  }
+
+  document.addEventListener('astro:page-load', initCodeCopy);
+  document.addEventListener('astro:before-swap', () => {
+    cleanup?.();
+    cleanup = undefined;
+  });
+</script>
