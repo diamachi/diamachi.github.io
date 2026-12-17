@@ -22,3 +22,18 @@ export function stripBase(pathname: string): string {
   }
   return pathname || '/';
 }
+
+/**
+ * Normalize a free-form tag into a URL-safe slug used by static tag archive pages.
+ */
+export function tagSlug(tag: string): string {
+  return tag
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export function tagHref(section: 'projects' | 'findings', tag: string): string {
+  return withBase(`/${section}/tags/${tagSlug(tag)}/`);
+}

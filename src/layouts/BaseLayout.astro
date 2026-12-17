@@ -8,12 +8,27 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  imageAlt?: string;
   type?: 'website' | 'article';
   publishedAt?: Date;
   updatedAt?: Date;
+  tags?: string[];
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const { title, description, image, type, publishedAt, updatedAt } = Astro.props;
+const {
+  title,
+  description,
+  image,
+  imageAlt,
+  type,
+  publishedAt,
+  updatedAt,
+  tags,
+  noindex,
+  jsonLd,
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -23,9 +38,13 @@ const { title, description, image, type, publishedAt, updatedAt } = Astro.props;
       title={title}
       description={description}
       image={image}
+      imageAlt={imageAlt}
       type={type}
       publishedAt={publishedAt}
       updatedAt={updatedAt}
+      tags={tags}
+      noindex={noindex}
+      jsonLd={jsonLd}
     />
   </head>
   <body class="flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">

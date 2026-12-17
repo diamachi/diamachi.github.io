@@ -53,4 +53,5 @@ This file defines the rules and conventions for AI coding agents working on this
 ## 5. GitHub Pages & Build Hygiene
 - **Base Path Safety:** Never hardcode root-relative asset paths blindly if `base` is configured; use `import.meta.env.BASE_URL` or Astro's built-in URL helpers where appropriate.
 - **Content Validation:** Every new project or finding must conform to `src/content.config.ts`. Exclude `draft: true` posts in production builds.
-- **Verification Before Finishing:** Always run `npm run build` and `npx astro check` to ensure zero TypeScript errors, broken links, or schema violations.
+- **Verification Before Finishing:** Always run `npx astro check`, `npm run build`, and `npm run check:links` to ensure zero TypeScript errors, broken links, or schema violations.
+- **Project Covers:** Images in `src/assets/projects/` named `<project-slug>.<ext>` attach automatically via `src/utils/projectImages.ts`; keep that convention when adding projects.

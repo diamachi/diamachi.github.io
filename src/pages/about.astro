@@ -8,23 +8,25 @@ import { withBase } from '@/utils/url';
 
 <BaseLayout
   title={`About — ${SITE.fullName}`}
-  description={`About ${SITE.fullName} (${SITE.handle}): stack, projects, and technical focus.`}
+  description={`About ${SITE.fullName} (${SITE.handle}): platforms, stack, projects, and technical focus.`}
 >
   <div class="space-y-14">
-    <Reveal>
-      <header class="max-w-2xl space-y-4">
-        <p class="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">
-          About · {SITE.location}
-        </p>
-        <h1 class="text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-          {SITE.fullName} ({SITE.handle})
-        </h1>
-        <p class="text-base leading-relaxed text-[var(--text-muted)]">
-          {SITE.tagline} This site collects my open-source tools alongside technical notes written
-          while debugging browsers, hardware protocols, and self-hosted setups.
-        </p>
-      </header>
-    </Reveal>
+    <header class="max-w-2xl space-y-4">
+      <p class="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">
+        About · {SITE.location}
+      </p>
+      <h1 class="text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+        {SITE.fullName} ({SITE.handle})
+      </h1>
+      <p class="text-base leading-relaxed text-[var(--text-muted)]">
+        {SITE.tagline} I dislike bloated software, so this site collects my open-source tools
+        alongside notes from building apps that stay fast, private, and simple.
+      </p>
+      <div class="flex flex-wrap gap-2.5 pt-2">
+        <a href="#elsewhere" class="btn btn-primary">Get in touch</a>
+        <a href={withBase('/projects/')} class="btn btn-secondary">View projects</a>
+      </div>
+    </header>
 
     <Reveal delay={60}>
       <section aria-labelledby="stack-heading" class="space-y-5">
@@ -69,23 +71,59 @@ import { withBase } from '@/utils/url';
           <div class="space-y-1.5">
             <p class="font-mono text-xs text-[var(--accent)]">02 / SHIP LESS BLOAT</p>
             <p class="text-sm text-[var(--text-muted)]">
-              Prefer native browser capabilities, lightweight Tauri/Kotlin binaries, and simple
-              deployments.
+              I dislike bloated software. Prefer native capabilities, lightweight Tauri/Kotlin
+              binaries, and small focused apps over feature-heavy suites.
             </p>
           </div>
           <div class="space-y-1.5">
             <p class="font-mono text-xs text-[var(--accent)]">03 / DOCUMENT EVERYTHING</p>
             <p class="text-sm text-[var(--text-muted)]">
-              From homelab port maps to HID packet captures, clear notes keep future maintenance
+              From USB HID packet captures to Android IR codes, clear notes keep future maintenance
               predictable.
             </p>
+          </div>
+        </div>
+        <p class="surface-card rounded-xl p-5 text-sm leading-relaxed text-[var(--text-muted)]">
+          <strong class="font-medium text-[var(--text-primary)]">
+            AI-assisted, always understood.
+          </strong>{' '}
+          I lean heavily on AI for writing code, but I make sure I understand the architecture and
+          every moving part along the way — I&apos;m a consultant by trade, not a developer, and I
+          care about understanding every piece I ship.
+        </p>
+      </section>
+    </Reveal>
+
+    <Reveal delay={160}>
+      <section aria-labelledby="off-clock-heading" class="space-y-5">
+        <h2
+          id="off-clock-heading"
+          class="text-xl font-semibold tracking-tight text-[var(--text-primary)]"
+        >
+          Off the clock
+        </h2>
+        <div class="surface-card space-y-4 rounded-xl p-5 sm:p-6">
+          <p class="text-sm text-[var(--text-muted)]">
+            You&apos;ll usually find me in a match, behind the wheel, or optimizing a factory line:
+          </p>
+          <div class="flex flex-wrap gap-2">
+            {
+              SITE.games.map((game, index) => (
+                <span class="meta-chip">
+                  <span class="text-[var(--text-faint)]" aria-hidden="true">
+                    0{index + 1}
+                  </span>
+                  <span class="text-[var(--text-primary)]">{game}</span>
+                </span>
+              ))
+            }
           </div>
         </div>
       </section>
     </Reveal>
 
-    <Reveal delay={160}>
-      <section aria-labelledby="connect-heading" class="space-y-4">
+    <Reveal delay={200}>
+      <section id="elsewhere" aria-labelledby="connect-heading" class="scroll-mt-24 space-y-4">
         <h2
           id="connect-heading"
           class="text-xl font-semibold tracking-tight text-[var(--text-primary)]"
@@ -93,19 +131,24 @@ import { withBase } from '@/utils/url';
           Elsewhere
         </h2>
         <div class="flex flex-wrap gap-3">
+          <a href={`mailto:${SITE.email}`} class="btn btn-primary btn-sm">
+            {SITE.email}
+          </a>
           <a
-            href="https://github.com/diamachi"
+            href={SITE.github}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center rounded-lg border border-[var(--border-accent)] bg-[var(--accent-soft)] px-4 py-2 font-mono text-xs text-[var(--accent)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-zinc-950"
+            class="btn btn-secondary btn-sm"
           >
             github.com/diamachi ↗
           </a>
           <a
-            href={withBase('/rss.xml')}
-            class="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-white/[0.03] px-4 py-2 font-mono text-xs text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-accent)]"
+            href={SITE.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-secondary btn-sm"
           >
-            Subscribe via RSS
+            LinkedIn ↗
           </a>
         </div>
       </section>

@@ -56,8 +56,8 @@ src/
 │   ├── findings/
 │   │   ├── index.astro  # Searchable & tag-filterable blog
 │   │   └── [slug].astro # Article with sticky TOC & copyable code blocks
-│   ├── about.astro      # Bio, stack, setup, links
-│   └── rss.xml.ts       # Auto-generated RSS feed
+│   ├── about.astro      # Bio, stack, games, links
+│   └── tags/            # Static tag archive pages for projects & findings
 └── styles/
     └── global.css       # Theme tokens, typography, reduced-motion rules
 ```
@@ -103,7 +103,7 @@ src/
 - [ ] Configure `src/content.config.ts` with Zod schemas for `projects` and `findings`.
 - [ ] Build `/projects` and `/findings` index pages with client-side tag filtering.
 - [ ] Build `PostLayout.astro` with sticky Table of Contents, reading time, and code copy buttons.
-- [ ] Integrate Pagefind for static search and `@astrojs/rss` for RSS.
+- [ ] Integrate Pagefind for static search and static tag archive pages. (RSS deferred for now.)
 
 ### Phase 4: Motion, Polish & QA
 - [ ] Add lightweight scroll-reveal utility and card hover micro-interactions.

@@ -7,7 +7,7 @@ const year = new Date().getUTCFullYear();
 
 <footer class="border-t border-[var(--border-subtle)]">
   <div class="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8 text-sm text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-    <div class="flex items-center gap-3">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
       <span class="font-mono text-xs text-[var(--text-faint)]">
         © {year} {SITE.fullName} ({SITE.handle})
       </span>
@@ -15,11 +15,11 @@ const year = new Date().getUTCFullYear();
       <span class="text-xs text-[var(--text-faint)]">Built with Astro &amp; Tailwind CSS</span>
     </div>
 
-    <div class="flex items-center gap-5">
+    <div class="flex flex-wrap items-center gap-5">
       {
         SITE.socials.map((item) => (
           <a
-            href={item.external ? item.href : withBase(item.href)}
+            href={item.href}
             target={item.external ? '_blank' : undefined}
             rel={item.external ? 'noopener noreferrer' : undefined}
             class="font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
@@ -29,7 +29,7 @@ const year = new Date().getUTCFullYear();
         ))
       }
       <a
-        href={withBase('/projects')}
+        href={withBase('/projects/')}
         class="font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
       >
         Projects

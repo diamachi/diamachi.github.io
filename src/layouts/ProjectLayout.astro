@@ -3,24 +3,38 @@ import { Image } from 'astro:assets';
 
 import CodeCopy from '@/components/ui/CodeCopy.astro';
 import TagBadge from '@/components/ui/TagBadge.astro';
+import { SITE } from '@/data/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import type { ProjectEntry } from '@/utils/content';
 import { formatDate } from '@/utils/formatDate';
-import { withBase } from '@/utils/url';
+import { getProjectCover } from '@/utils/projectImages';
+import { tagHref, withBase } from '@/utils/url';
 
 interface Props {
   project: ProjectEntry;
 }
 
 const { project } = Astro.props;
-const { title, description, date, tags, repoUrl, liveUrl, coverImage } = project.data;
+const { title, description, date, tags, repoUrl, liveUrl } = project.data;
+const coverImage = getProjectCover(project);
+
+const projectJsonLd = {
+  '@type': 'SoftwareSourceCode',
+  name: title,
+  description,
+  dateCreated: date.toISOString().slice(0, 10),
+  author: { '@type': 'Person', name: SITE.fullName, url: SITE.github },
+  keywords: tags.join(', '),
+  ...(repoUrl ? { codeRepository: repoUrl } : {}),
+  ...(liveUrl ? { url: liveUrl } : {}),
+};
 ---
 
-<BaseLayout title={`${title} — Projects`} description={description}>
+<BaseLayout title={`${title} — Projects`} description={description} jsonLd={projectJsonLd}>
   <article class="mx-auto max-w-3xl">
     <header class="mb-10 space-y-5 border-b border-[var(--border-subtle)] pb-8">
       <a
-        href={withBase('/projects')}
+        href={withBase('/projects/')}
         class="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
       >
         ← All projects
@@ -40,37 +54,45 @@ const { title, description, date, tags, repoUrl, liveUrl, coverImage } = project
         <div class="flex flex-wrap gap-1.5">
           {
             tags.map((tag) => (
-              <TagBadge
-                label={tag}
-                href={`${withBase('/projects')}?tag=${encodeURIComponent(tag)}`}
-              />
+              <TagBadge label={tag} href={tagHref('projects', tag)} />
             ))
           }
         </div>
 
         <div class="flex flex-wrap gap-2.5">
           {
-            repoUrl && (
-              <a
-                href={repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-white/[0.03] px-3 py-1.5 font-mono text-xs text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-accent)]"
-              >
-                Source ↗
-              </a>
-            )
-          }
-          {
-            liveUrl && (
-              <a
-                href={liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center rounded-lg border border-[var(--border-accent)] bg-[var(--accent-soft)] px-3 py-1.5 font-mono text-xs text-[var(--accent)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-zinc-950"
-              >
-                Live Demo ↗
-              </a>
+            liveUrl ? (
+              <>
+                <a
+                  href={liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-primary btn-sm"
+                >
+                  Visit Website ↗
+                </a>
+                {repoUrl && (
+                  <a
+                    href={repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-secondary btn-sm"
+                  >
+                    Source ↗
+                  </a>
+                )}
+              </>
+            ) : (
+              repoUrl && (
+                <a
+                  href={repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-primary btn-sm"
+                >
+                  Visit Project ↗
+                </a>
+              )
             )
           }
         </div>
@@ -79,7 +101,13 @@ const { title, description, date, tags, repoUrl, liveUrl, coverImage } = project
       {
         coverImage && (
           <div class="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-zinc-950">
-            <Image src={coverImage} alt={title} width={1200} height={630} class="w-full object-cover" />
+            <Image
+              src={coverImage}
+              alt={`${title} cover`}
+              width={800}
+              height={420}
+              class="w-full object-cover"
+            />
           </div>
         )
       }

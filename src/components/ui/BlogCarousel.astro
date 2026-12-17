@@ -17,16 +17,16 @@ const { findings, childCounts = new Map<string, number>() } = Astro.props;
   class="space-y-4"
   role="region"
   aria-roledescription="carousel"
-  aria-label="Current blogs and technical findings"
+  aria-label="Latest findings"
   data-blog-carousel
 >
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-baseline gap-3">
-      <h2 class="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-        Current Blogs
+      <h2 class="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+        Latest Findings
       </h2>
       <a
-        href={withBase('/findings')}
+        href={withBase('/findings/')}
         class="font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
       >
         All findings →
@@ -39,16 +39,16 @@ const { findings, childCounts = new Map<string, number>() } = Astro.props;
           <button
             type="button"
             data-carousel-prev
-            aria-label="Previous blog post"
-            class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-white/[0.03] font-mono text-sm text-[var(--text-muted)] transition-colors duration-150 hover:border-[var(--border-accent)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+            aria-label="Previous finding"
+            class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-white/[0.03] font-mono text-sm text-[var(--text-muted)] transition-colors duration-150 hover:border-[var(--border-accent)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
           >
             ←
           </button>
           <button
             type="button"
             data-carousel-next
-            aria-label="Next blog post"
-            class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-white/[0.03] font-mono text-sm text-[var(--text-muted)] transition-colors duration-150 hover:border-[var(--border-accent)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+            aria-label="Next finding"
+            class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-white/[0.03] font-mono text-sm text-[var(--text-muted)] transition-colors duration-150 hover:border-[var(--border-accent)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
           >
             →
           </button>
@@ -59,22 +59,16 @@ const { findings, childCounts = new Map<string, number>() } = Astro.props;
 
   {
     findings.length === 0 ? (
-      <div class="surface-card flex flex-col items-start justify-between gap-3 rounded-xl p-5 sm:flex-row sm:items-center">
+      <div class="surface-card rounded-xl p-5">
         <p class="text-sm text-[var(--text-muted)]">
-          No blog posts published yet. Notes and write-ups are coming soon.
+          No findings published yet. Notes and write-ups are on the way.
         </p>
-        <a
-          href={withBase('/rss.xml')}
-          class="shrink-0 font-mono text-xs text-[var(--accent)] transition-opacity duration-150 hover:opacity-80"
-        >
-          RSS feed →
-        </a>
       </div>
     ) : (
       <div
         data-carousel-track
         tabindex="0"
-        class="carousel-track flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 focus:outline-none"
+        class="carousel-track flex snap-x snap-mandatory gap-4 overflow-x-auto rounded-lg pb-2"
       >
         {findings.map((finding, index) => {
           const subCount = childCounts.get(finding.id) ?? 0;
@@ -95,10 +89,10 @@ const { findings, childCounts = new Map<string, number>() } = Astro.props;
                   </span>
                 </div>
 
-                <h3 class="text-base font-semibold tracking-tight text-[var(--text-primary)] transition-colors duration-150 group-hover:text-[var(--accent)]">
+                <h3 class="text-base font-semibold tracking-tight text-[var(--text-primary)]">
                   <a
-                    href={withBase(`/findings/${finding.id}`)}
-                    class="after:absolute after:inset-0 focus:outline-none"
+                    href={withBase(`/findings/${finding.id}/`)}
+                    class="overlay-link transition-colors duration-150 group-hover:text-[var(--accent)]"
                   >
                     {finding.data.title}
                   </a>
@@ -131,36 +125,29 @@ const { findings, childCounts = new Map<string, number>() } = Astro.props;
 
   {
     findings.length > 1 && (
-      <div class="flex items-center gap-1.5" role="tablist" aria-label="Blog carousel slides">
+      <div class="flex items-center gap-0.5" role="group" aria-label="Choose finding to show">
         {findings.map((finding, index) => (
           <button
             type="button"
-            role="tab"
             aria-label={`Show ${finding.data.title}`}
-            aria-selected={index === 0 ? 'true' : 'false'}
+            aria-current={index === 0 ? 'true' : 'false'}
             data-carousel-dot={index}
-            class={`h-1.5 rounded-full transition-opacity duration-150 ${
-              index === 0
-                ? 'w-5 bg-[var(--accent)] opacity-100'
-                : 'w-2 bg-white/30 opacity-60 hover:opacity-90'
-            }`}
-          />
+            class="group inline-flex h-6 min-w-6 items-center justify-center rounded"
+          >
+            <span
+              data-carousel-dot-indicator
+              class={`h-1.5 rounded-full transition-opacity duration-150 ${
+                index === 0
+                  ? 'w-5 bg-[var(--accent)]'
+                  : 'w-2 bg-white/30 group-hover:bg-white/50'
+              }`}
+            />
+          </button>
         ))}
       </div>
     )
   }
 </div>
-
-<style>
-  .carousel-track {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-
-  .carousel-track::-webkit-scrollbar {
-    display: none;
-  }
-</style>
 
 <script>
   import { mountBlogCarousel, unmountBlogCarousel } from '@/scripts/blogCarousel';

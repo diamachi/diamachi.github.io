@@ -12,9 +12,12 @@ export function mountBlogCarousel(): void {
   if (!track || slides.length === 0) return;
 
   const controller = new AbortController();
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const behavior: ScrollBehavior = reducedMotion ? 'auto' : 'smooth';
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const scrollBehavior: ScrollBehavior = prefersReducedMotion ? 'auto' : 'smooth';
   let currentIndex = 0;
+
+  const slideStart = (slide: HTMLElement): number =>
+    slide.getBoundingClientRect().left - track.getBoundingClientRect().left + track.scrollLeft;
 
   const updateControls = (): void => {
     const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
@@ -22,25 +25,26 @@ export function mountBlogCarousel(): void {
     if (nextBtn) nextBtn.disabled = track.scrollLeft >= maxScroll - 4;
 
     let closest = 0;
-    let minDist = Number.POSITIVE_INFINITY;
-    slides.forEach((slide, idx) => {
-      const dist = Math.abs(slide.offsetLeft - track.scrollLeft);
-      if (dist < minDist) {
-        minDist = dist;
-        closest = idx;
+    let minDistance = Number.POSITIVE_INFINITY;
+    slides.forEach((slide, index) => {
+      const distance = Math.abs(slideStart(slide) - track.scrollLeft);
+      if (distance < minDistance) {
+        minDistance = distance;
+        closest = index;
       }
     });
     currentIndex = closest;
 
-    dots.forEach((dot, idx) => {
-      const active = idx === closest;
-      dot.setAttribute('aria-selected', active ? 'true' : 'false');
-      dot.classList.toggle('w-5', active);
-      dot.classList.toggle('bg-[var(--accent)]', active);
-      dot.classList.toggle('opacity-100', active);
-      dot.classList.toggle('w-2', !active);
-      dot.classList.toggle('bg-white/30', !active);
-      dot.classList.toggle('opacity-60', !active);
+    dots.forEach((dot, index) => {
+      const active = index === closest;
+      dot.setAttribute('aria-current', active ? 'true' : 'false');
+      const indicator = dot.querySelector<HTMLElement>('[data-carousel-dot-indicator]');
+      if (!indicator) return;
+      indicator.classList.toggle('w-5', active);
+      indicator.classList.toggle('bg-[var(--accent)]', active);
+      indicator.classList.toggle('w-2', !active);
+      indicator.classList.toggle('bg-white/30', !active);
+      indicator.classList.toggle('group-hover:bg-white/50', !active);
     });
   };
 
@@ -48,7 +52,7 @@ export function mountBlogCarousel(): void {
     const clamped = Math.max(0, Math.min(slides.length - 1, index));
     const target = slides[clamped];
     if (!target) return;
-    track.scrollTo({ left: target.offsetLeft, behavior });
+    track.scrollTo({ left: slideStart(target), behavior: scrollBehavior });
   };
 
   prevBtn?.addEventListener('click', () => scrollToSlide(currentIndex - 1), {
@@ -58,8 +62,8 @@ export function mountBlogCarousel(): void {
     signal: controller.signal,
   });
 
-  dots.forEach((dot, idx) => {
-    dot.addEventListener('click', () => scrollToSlide(idx), { signal: controller.signal });
+  dots.forEach((dot, index) => {
+    dot.addEventListener('click', () => scrollToSlide(index), { signal: controller.signal });
   });
 
   track.addEventListener(

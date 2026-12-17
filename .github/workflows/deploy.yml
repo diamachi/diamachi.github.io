@@ -41,6 +41,7 @@ jobs:
         run: |
           npx astro check
           npm run build
+          npm run check:links
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

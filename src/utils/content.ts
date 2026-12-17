@@ -94,3 +94,48 @@ export function getUniqueTags(entries: Array<{ data: { tags: string[] } }>): str
   }
   return Array.from(tagSet).sort((a, b) => a.localeCompare(b));
 }
+
+export function getProjectsByTag(projects: ProjectEntry[], tag: string): ProjectEntry[] {
+  const target = tag.toLowerCase();
+  return projects.filter((project) =>
+    project.data.tags.some((projectTag) => projectTag.toLowerCase() === target),
+  );
+}
+
+/**
+ * Top-level findings matching a tag, either directly or through one of their sub-pages.
+ */
+export function getFindingsByTag(allFindings: FindingEntry[], tag: string): FindingEntry[] {
+  const target = tag.toLowerCase();
+  const childMap = getChildFindingsMap(allFindings);
+  return getTopLevelFindings(allFindings).filter((finding) => {
+    const childTags = (childMap.get(finding.id) ?? []).flatMap((child) => child.data.tags);
+    return [...finding.data.tags, ...childTags].some(
+      (findingTag) => findingTag.toLowerCase() === target,
+    );
+  });
+}
+
+/**
+ * Suggest up to `limit` other top-level findings, preferring shared tags and recent posts.
+ */
+export function getRelatedFindings(
+  allFindings: FindingEntry[],
+  current: FindingEntry,
+  limit = 3,
+): FindingEntry[] {
+  const currentTags = new Set(current.data.tags.map((tag) => tag.toLowerCase()));
+  return getTopLevelFindings(allFindings)
+    .filter((entry) => entry.id !== current.id && entry.id !== getParentFindingId(current.id))
+    .map((entry) => ({
+      entry,
+      sharedTags: entry.data.tags.filter((tag) => currentTags.has(tag.toLowerCase())).length,
+    }))
+    .sort(
+      (a, b) =>
+        b.sharedTags - a.sharedTags ||
+        b.entry.data.publishedAt.getTime() - a.entry.data.publishedAt.getTime(),
+    )
+    .slice(0, limit)
+    .map(({ entry }) => entry);
+}

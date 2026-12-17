@@ -1,0 +1,65 @@
+---
+import PostRow from '@/components/ui/PostRow.astro';
+import { SITE } from '@/data/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  getChildFindingsMap,
+  getFindingsByTag,
+  getPublishedFindings,
+  getUniqueTags,
+  type FindingEntry,
+} from '@/utils/content';
+import { tagSlug, withBase } from '@/utils/url';
+
+export async function getStaticPaths() {
+  const allFindings = await getPublishedFindings();
+  const tags = getUniqueTags(allFindings);
+  return tags.map((tag) => ({
+    params: { tag: tagSlug(tag) },
+    props: { tag, findings: getFindingsByTag(allFindings, tag), allFindings },
+  }));
+}
+
+interface Props {
+  tag: string;
+  findings: FindingEntry[];
+  allFindings: FindingEntry[];
+}
+
+const { tag, findings, allFindings } = Astro.props;
+const childMap = getChildFindingsMap(allFindings);
+---
+
+<BaseLayout
+  title={`#${tag} — Findings — ${SITE.name}`}
+  description={`Findings tagged #${tag}.`}
+>
+  <div class="space-y-8">
+    <header class="space-y-3">
+      <a
+        href={withBase('/findings/')}
+        class="inline-flex font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
+      >
+        ← All findings
+      </a>
+      <p class="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">Tag</p>
+      <h1 class="text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+        #{tag}
+      </h1>
+      <p class="text-base text-[var(--text-muted)]">
+        {findings.length} {findings.length === 1 ? 'finding' : 'findings'} tagged #{tag}.
+      </p>
+    </header>
+
+    <section aria-label={`Findings tagged ${tag}`} class="space-y-3">
+      <h2 class="sr-only">Findings tagged #{tag}</h2>
+      <div class="space-y-3">
+        {
+          findings.map((finding) => (
+            <PostRow finding={finding} subPages={childMap.get(finding.id) ?? []} />
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</BaseLayout>
