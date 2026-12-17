@@ -8,7 +8,3 @@ const dateFormatter = new Intl.DateTimeFormat('en-US', {
 export function formatDate(date: Date): string {
   return dateFormatter.format(date);
 }
-
-export function formatIsoDate(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}

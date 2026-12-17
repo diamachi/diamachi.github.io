@@ -1,28 +1,28 @@
-@import "tailwindcss";
-@import "@fontsource/inter/latin-400.css";
-@import "@fontsource/inter/latin-500.css";
-@import "@fontsource/inter/latin-600.css";
-@import "@fontsource/jetbrains-mono/latin-400.css";
-@import "@fontsource/jetbrains-mono/latin-500.css";
+@import 'tailwindcss';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '@fontsource/jetbrains-mono/latin-500.css';
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
-  --bg-canvas: #0B0C0E;
+  --bg-canvas: #0b0c0e;
   --bg-elevated: #111317;
   --bg-surface: rgba(255, 255, 255, 0.03);
   --bg-surface-hover: rgba(255, 255, 255, 0.055);
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.14);
   --border-accent: rgba(229, 169, 93, 0.38);
-  --text-primary: #F4F4F5;
-  --text-muted: #A1A1AA;
-  --text-faint: #8E8E98;
-  --accent: #E5A95D;
-  --accent-hover: #F0BC78;
+  --text-primary: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --text-faint: #8e8e98;
+  --accent: #e5a95d;
+  --accent-hover: #f0bc78;
   --accent-soft: rgba(229, 169, 93, 0.12);
   --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: dark;
@@ -83,7 +83,7 @@
   /* Whole-card links: the ::after overlay makes the card clickable while keeping
      the anchor's accessible name meaningful. Focus is shown on the card itself. */
   .overlay-link::after {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
   }
@@ -153,6 +153,29 @@
     display: none;
   }
 
+  /* Compact project icon: small gradient tile with an inline SVG icon */
+  .project-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid color-mix(in srgb, var(--cover-accent) 45%, transparent);
+    border-radius: 0.75rem;
+    background-color: #0e1014;
+    background-image:
+      radial-gradient(
+        circle at 72% 22%,
+        color-mix(in srgb, var(--cover-accent) 38%, transparent),
+        transparent 72%
+      ),
+      linear-gradient(135deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+    color: var(--cover-accent);
+    box-shadow: 0 0 22px color-mix(in srgb, var(--cover-accent) 22%, transparent);
+    transition: transform 300ms var(--ease-snappy);
+  }
+
   /* Metadata chips */
   .meta-chip {
     display: inline-flex;
@@ -170,7 +193,7 @@
 
 /* Editorial prose styles for MDX findings & project case studies */
 .prose-editorial {
-  color: #D4D4D8;
+  color: #d4d4d8;
   font-size: 1.03125rem;
   line-height: 1.75;
 }
@@ -206,7 +229,9 @@
   text-decoration: underline;
   text-decoration-color: rgba(229, 169, 93, 0.4);
   text-underline-offset: 3px;
-  transition: color 150ms ease, text-decoration-color 150ms ease;
+  transition:
+    color 150ms ease,
+    text-decoration-color 150ms ease;
 }
 
 .prose-editorial a:hover {
@@ -220,7 +245,9 @@
   font-weight: 400;
   text-decoration: none;
   opacity: 0.5;
-  transition: opacity 150ms ease, color 150ms ease;
+  transition:
+    opacity 150ms ease,
+    color 150ms ease;
 }
 
 .prose-editorial .heading-anchor:hover,
@@ -270,7 +297,7 @@
   border: 1px solid var(--border-subtle);
   border-radius: 0.35rem;
   background-color: rgba(255, 255, 255, 0.05);
-  color: #F4F4F5;
+  color: #f4f4f5;
   font-family: var(--font-mono);
   font-size: 0.875em;
 }
@@ -284,7 +311,7 @@
   padding: 1.15rem 1.25rem;
   border: 1px solid var(--border-subtle);
   border-radius: 0.75rem;
-  background-color: #0E1014 !important;
+  background-color: #0e1014 !important;
   font-family: var(--font-mono);
   font-size: 0.875rem;
   line-height: 1.65;
@@ -317,6 +344,10 @@
     transform: translateY(-2px);
   }
 
+  .group:hover .project-icon {
+    transform: scale(1.06);
+  }
+
   .js .reveal-item {
     opacity: 0;
     transform: translateY(10px);
@@ -325,7 +356,7 @@
       transform 300ms var(--ease-snappy);
   }
 
-  .js .reveal-item[data-revealed="true"] {
+  .js .reveal-item[data-revealed='true'] {
     opacity: 1;
     transform: translateY(0);
   }

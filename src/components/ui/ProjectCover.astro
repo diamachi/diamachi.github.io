@@ -1,0 +1,44 @@
+---
+import { Image } from 'astro:assets';
+
+import { getProjectTheme } from '@/data/projectThemes';
+import type { ProjectEntry } from '@/utils/content';
+import { getProjectCover } from '@/utils/projectImages';
+
+interface Props {
+  project: ProjectEntry;
+}
+
+const { project } = Astro.props;
+const coverImage = getProjectCover(project);
+const theme = getProjectTheme(project);
+---
+
+{coverImage ? (
+  <div class="h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-zinc-950">
+    <Image
+      src={coverImage}
+      alt={`${project.data.title} cover`}
+      width={88}
+      height={88}
+      loading="lazy"
+      decoding="async"
+      class="h-full w-full object-cover"
+    />
+  </div>
+) : (
+  <span class="project-icon" style={`--cover-accent: ${theme.accent}`} aria-hidden="true">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.9"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      set:html={theme.iconMarkup}
+    />
+  </span>
+)}

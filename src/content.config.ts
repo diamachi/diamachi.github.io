@@ -2,6 +2,8 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+// Frontmatter controls the project card + detail header; the MDX body controls
+// the content on the project page.
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
   schema: ({ image }) =>
@@ -9,7 +11,6 @@ const projects = defineCollection({
       title: z.string(),
       description: z.string(),
       date: z.coerce.date(),
-      featured: z.boolean().default(false),
       tags: z.array(z.string()).default([]),
       repoUrl: z.url().optional(),
       liveUrl: z.url().optional(),

@@ -17,18 +17,8 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const {
-  title,
-  description,
-  image,
-  imageAlt,
-  type,
-  publishedAt,
-  updatedAt,
-  tags,
-  noindex,
-  jsonLd,
-} = Astro.props;
+const { title, description, image, imageAlt, type, publishedAt, updatedAt, tags, noindex, jsonLd } =
+  Astro.props;
 ---
 
 <!doctype html>

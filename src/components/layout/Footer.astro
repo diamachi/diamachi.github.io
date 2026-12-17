@@ -11,23 +11,23 @@ const year = new Date().getUTCFullYear();
       <span class="font-mono text-xs text-[var(--text-faint)]">
         © {year} {SITE.fullName} ({SITE.handle})
       </span>
-      <span aria-hidden="true" class="text-[var(--text-faint)]">·</span>
+      <span aria-hidden="true" class="text-[var(--text-faint)]">
+        ·
+      </span>
       <span class="text-xs text-[var(--text-faint)]">Built with Astro &amp; Tailwind CSS</span>
     </div>
 
     <div class="flex flex-wrap items-center gap-5">
-      {
-        SITE.socials.map((item) => (
-          <a
-            href={item.href}
-            target={item.external ? '_blank' : undefined}
-            rel={item.external ? 'noopener noreferrer' : undefined}
-            class="font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
-          >
-            {item.label}
-          </a>
-        ))
-      }
+      {SITE.socials.map((item) => (
+        <a
+          href={item.href}
+          target={item.external ? '_blank' : undefined}
+          rel={item.external ? 'noopener noreferrer' : undefined}
+          class="font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
+        >
+          {item.label}
+        </a>
+      ))}
       <a
         href={withBase('/projects/')}
         class="font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"

@@ -116,15 +116,7 @@ Write your finding here.
 `;
 }
 
-function buildProjectTemplate({
-  title,
-  description,
-  date,
-  featured,
-  tags,
-  repoUrl,
-  liveUrl,
-}) {
+function buildProjectTemplate({ title, description, date, tags, repoUrl, liveUrl }) {
   const optionalLines = [];
   if (repoUrl) optionalLines.push(`repoUrl: "${escapeYaml(repoUrl)}"`);
   if (liveUrl) optionalLines.push(`liveUrl: "${escapeYaml(liveUrl)}"`);
@@ -134,7 +126,6 @@ function buildProjectTemplate({
 title: "${escapeYaml(title)}"
 description: "${escapeYaml(description)}"
 date: ${date}
-featured: ${featured}
 tags: [${formatTagList(tags)}]${optionalBlock}
 ---
 
@@ -175,17 +166,11 @@ async function ensureParentOverview({ parentPath, date, tags, draft }) {
   return path.relative(process.cwd(), indexFile);
 }
 
-async function createFinding({ flags, title, titleArg, rl, today }) {
+async function createFinding({ flags, title, rl, today }) {
   const slug = slugify(flags.slug || title);
   if (!slug) throw new Error('Could not derive a valid slug from title.');
 
-  const parentInput = await askIfMissing(
-    rl,
-    flags.parent ?? (titleArg ? '' : undefined),
-    'Parent folder for a sub-page (optional, e.g. my-series)',
-    '',
-  );
-  const parentPath = parentInput ? slugifyPath(parentInput) : '';
+  const parentPath = flags.parent ? slugifyPath(flags.parent) : '';
   const isOverview = flags.overview === 'true';
 
   const relativeTarget = isOverview
@@ -234,7 +219,7 @@ async function createFinding({ flags, title, titleArg, rl, today }) {
   await mkdir(path.dirname(filePath), { recursive: true });
   await writeFile(filePath, content, 'utf8');
   console.log(`Created ${path.relative(process.cwd(), filePath)}`);
-  console.log('Run `npm run dev` to preview it.');
+  console.log('Edit that file to write the post. Run `npm run dev` to preview it.');
 }
 
 /* -------------------------------------------------------------------------- */
@@ -253,7 +238,7 @@ async function findCoverFile(slug) {
   }
 }
 
-async function createProject({ flags, title, titleArg, rl, today }) {
+async function createProject({ flags, title, rl, today }) {
   const slug = slugify(flags.slug || title);
   if (!slug) throw new Error('Could not derive a valid slug from title.');
 
@@ -269,30 +254,13 @@ async function createProject({ flags, title, titleArg, rl, today }) {
     'A brief overview of the project.',
   );
   const rawTags = await askIfMissing(rl, flags.tags, 'Tags (comma-separated)', 'typescript');
-  const repoUrl = await askIfMissing(
-    rl,
-    flags.repo,
-    'GitHub repo URL (leave blank for none)',
-    `https://github.com/diamachi/${slug}`,
-  );
-  const liveUrl = await askIfMissing(
-    rl,
-    flags.live ?? (titleArg ? '' : undefined),
-    'Live website URL (optional)',
-    '',
-  );
-  const featuredAnswer = await askIfMissing(
-    rl,
-    flags.featured,
-    'Feature on homepage? (true/false)',
-    'true',
-  );
+  const repoUrl = flags.repo ?? `https://github.com/diamachi/${slug}`;
+  const liveUrl = flags.live ?? '';
 
   const content = buildProjectTemplate({
     title,
     description,
     date: flags.date || today,
-    featured: featuredAnswer.toLowerCase() === 'true',
     tags: parseTags(rawTags),
     repoUrl,
     liveUrl,
@@ -307,9 +275,10 @@ async function createProject({ flags, title, titleArg, rl, today }) {
     console.log(`Cover found: src/assets/projects/${cover} (attached automatically)`);
   } else {
     console.log(
-      `Tip: drop a cover at src/assets/projects/${slug}.png to attach it automatically.`,
+      `Using the default icon. Optional: drop an image at src/assets/projects/${slug}.png`,
     );
   }
+  console.log('Edit that file for both the project card and the project page.');
   console.log('Run `npm run dev` to preview it.');
 }
 
@@ -337,9 +306,9 @@ async function main() {
     if (!title) throw new Error('Title is required.');
 
     if (kind === 'blog') {
-      await createFinding({ flags, title, titleArg, rl, today });
+      await createFinding({ flags, title, rl, today });
     } else {
-      await createProject({ flags, title, titleArg, rl, today });
+      await createProject({ flags, title, rl, today });
     }
   } finally {
     rl.close();

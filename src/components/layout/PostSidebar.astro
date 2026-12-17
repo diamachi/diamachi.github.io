@@ -15,63 +15,62 @@ const { headings, parent, siblings, currentId } = Astro.props;
 ---
 
 <div class="sticky top-24 space-y-8">
-  {
-    siblings.length > 0 && (
-      <nav aria-label="Section pages" class="space-y-3 border-l border-[var(--border-subtle)] pl-4">
-        <p class="font-mono text-xs uppercase tracking-wider text-[var(--text-faint)]">
-          {parent ? parent.data.title : 'Pages'}
-        </p>
-        <ul class="space-y-2 text-xs">
-          {parent && (
-            <li>
-              <a
-                href={withBase(`/findings/${parent.id}/`)}
-                class="block text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text-primary)]"
-              >
-                Overview
-              </a>
-            </li>
-          )}
-          {siblings.map((item) => (
-            <li>
-              <a
-                href={withBase(`/findings/${item.id}/`)}
-                aria-current={item.id === currentId ? 'page' : undefined}
-                class={`block transition-colors duration-150 ${
-                  item.id === currentId
-                    ? 'font-medium text-[var(--accent)]'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                {item.data.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    )
-  }
+  {siblings.length > 0 && (
+    <nav aria-label="Section pages" class="space-y-3 border-l border-[var(--border-subtle)] pl-4">
+      <p class="font-mono text-xs uppercase tracking-wider text-[var(--text-faint)]">
+        {parent ? parent.data.title : 'Pages'}
+      </p>
+      <ul class="space-y-2 text-xs">
+        {parent && (
+          <li>
+            <a
+              href={withBase(`/findings/${parent.id}/`)}
+              class="block text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+            >
+              Overview
+            </a>
+          </li>
+        )}
+        {siblings.map((item) => (
+          <li>
+            <a
+              href={withBase(`/findings/${item.id}/`)}
+              aria-current={item.id === currentId ? 'page' : undefined}
+              class={`block transition-colors duration-150 ${
+                item.id === currentId
+                  ? 'font-medium text-[var(--accent)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              {item.data.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
 
-  {
-    headings.length > 0 && (
-      <nav aria-label="Table of contents" class="space-y-3 border-l border-[var(--border-subtle)] pl-4">
-        <p class="font-mono text-xs uppercase tracking-wider text-[var(--text-faint)]">
-          On this page
-        </p>
-        <ul class="space-y-2 text-sm">
-          {headings.map((heading) => (
-            <li class={heading.depth === 3 ? 'pl-3' : ''}>
-              <a
-                href={`#${heading.slug}`}
-                data-toc-link={heading.slug}
-                class="block text-xs leading-snug text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text-primary)]"
-              >
-                {heading.text}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    )
-  }
+  {headings.length > 0 && (
+    <nav
+      aria-label="Table of contents"
+      class="space-y-3 border-l border-[var(--border-subtle)] pl-4"
+    >
+      <p class="font-mono text-xs uppercase tracking-wider text-[var(--text-faint)]">
+        On this page
+      </p>
+      <ul class="space-y-2 text-sm">
+        {headings.map((heading) => (
+          <li class={heading.depth === 3 ? 'pl-3' : ''}>
+            <a
+              href={`#${heading.slug}`}
+              data-toc-link={heading.slug}
+              class="block text-xs leading-snug text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
 </div>

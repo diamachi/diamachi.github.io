@@ -33,70 +33,68 @@ const hasFindings = findings.length > 0;
       </p>
     </header>
 
-    {
-      hasFindings ? (
-        <>
-          <section aria-label="Search and browse findings" class="space-y-4">
-            <div class="relative">
-              <label for="findings-search" class="sr-only">
-                Search findings
-              </label>
-              <input
-                id="findings-search"
-                type="search"
-                placeholder="Search findings (full-text via Pagefind)..."
-                autocomplete="off"
-                class="w-full rounded-xl border border-[var(--border-subtle)] bg-white/[0.03] px-4 py-2.5 pr-20 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:border-[var(--border-accent)]"
-              />
-              <span
-                class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded border border-[var(--border-subtle)] px-1.5 py-0.5 font-mono text-xs text-[var(--text-faint)]"
-                aria-hidden="true"
-              >
-                /
-              </span>
-            </div>
+    {hasFindings ? (
+      <>
+        <section aria-label="Search and browse findings" class="space-y-4">
+          <div class="relative">
+            <label for="findings-search" class="sr-only">
+              Search findings
+            </label>
+            <input
+              id="findings-search"
+              type="search"
+              placeholder="Search findings (full-text via Pagefind)..."
+              autocomplete="off"
+              class="w-full rounded-xl border border-[var(--border-subtle)] bg-white/[0.03] px-4 py-2.5 pr-20 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:border-[var(--border-accent)]"
+            />
+            <span
+              class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded border border-[var(--border-subtle)] px-1.5 py-0.5 font-mono text-xs text-[var(--text-faint)]"
+              aria-hidden="true"
+            >
+              /
+            </span>
+          </div>
 
-            {tags.length > 0 && (
-              <div class="flex flex-wrap items-center gap-2" aria-label="Browse findings by tag">
-                {tags.map((tag) => (
-                  <TagBadge label={tag} href={tagHref('findings', tag)} />
-                ))}
-              </div>
-            )}
-          </section>
-
-          <div id="search-results" class="hidden space-y-3" aria-live="polite" />
-
-          <section aria-label="All findings" class="space-y-3">
-            <h2 class="sr-only">All findings</h2>
-            <div class="space-y-3" data-findings-list>
-              {findings.map((finding) => (
-                <PostRow finding={finding} subPages={childMap.get(finding.id) ?? []} />
+          {tags.length > 0 && (
+            <div class="flex flex-wrap items-center gap-2" aria-label="Browse findings by tag">
+              {tags.map((tag) => (
+                <TagBadge label={tag} href={tagHref('findings', tag)} />
               ))}
             </div>
-          </section>
+          )}
+        </section>
 
-          <p
-            class="hidden py-8 text-center font-mono text-sm text-[var(--text-muted)]"
-            data-finding-empty
-          >
-            No findings match your search.
-          </p>
-        </>
-      ) : (
-        <div class="surface-card space-y-3 rounded-xl p-8 text-center">
-          <p class="text-sm text-[var(--text-muted)]">
-            No findings published yet. Notes and write-ups are on the way.
-          </p>
-          <a
-            href={withBase('/projects/')}
-            class="inline-block font-mono text-xs text-[var(--accent)] transition-opacity duration-150 hover:opacity-80"
-          >
-            Browse projects →
-          </a>
-        </div>
-      )
-    }
+        <div id="search-results" class="hidden space-y-3" aria-live="polite" />
+
+        <section aria-label="All findings" class="space-y-3">
+          <h2 class="sr-only">All findings</h2>
+          <div class="space-y-3" data-findings-list>
+            {findings.map((finding) => (
+              <PostRow finding={finding} subPages={childMap.get(finding.id) ?? []} />
+            ))}
+          </div>
+        </section>
+
+        <p
+          class="hidden py-8 text-center font-mono text-sm text-[var(--text-muted)]"
+          data-finding-empty
+        >
+          No findings match your search.
+        </p>
+      </>
+    ) : (
+      <div class="surface-card space-y-3 rounded-xl p-8 text-center">
+        <p class="text-sm text-[var(--text-muted)]">
+          No findings published yet. Notes and write-ups are on the way.
+        </p>
+        <a
+          href={withBase('/projects/')}
+          class="inline-block font-mono text-xs text-[var(--accent)] transition-opacity duration-150 hover:opacity-80"
+        >
+          Browse projects →
+        </a>
+      </div>
+    )}
   </div>
 </BaseLayout>
 

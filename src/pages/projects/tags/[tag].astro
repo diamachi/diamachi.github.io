@@ -27,10 +27,7 @@ interface Props {
 const { tag, projects } = Astro.props;
 ---
 
-<BaseLayout
-  title={`#${tag} — Projects — ${SITE.name}`}
-  description={`Projects tagged #${tag}.`}
->
+<BaseLayout title={`#${tag} — Projects — ${SITE.name}`} description={`Projects tagged #${tag}.`}>
   <div class="space-y-8">
     <header class="space-y-3">
       <a
@@ -51,7 +48,9 @@ const { tag, projects } = Astro.props;
     <section aria-label={`Projects tagged ${tag}`} class="space-y-4">
       <h2 class="sr-only">Projects tagged #{tag}</h2>
       <div class="grid gap-4 md:grid-cols-2">
-        {projects.map((project) => <ProjectCard project={project} />)}
+        {projects.map((project) => (
+          <ProjectCard project={project} />
+        ))}
       </div>
     </section>
   </div>

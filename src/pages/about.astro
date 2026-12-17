@@ -23,31 +23,36 @@ import { withBase } from '@/utils/url';
         alongside notes from building apps that stay fast, private, and simple.
       </p>
       <div class="flex flex-wrap gap-2.5 pt-2">
-        <a href="#elsewhere" class="btn btn-primary">Get in touch</a>
-        <a href={withBase('/projects/')} class="btn btn-secondary">View projects</a>
+        <a href="#elsewhere" class="btn btn-primary">
+          Get in touch
+        </a>
+        <a href={withBase('/projects/')} class="btn btn-secondary">
+          View projects
+        </a>
       </div>
     </header>
 
     <Reveal delay={60}>
       <section aria-labelledby="stack-heading" class="space-y-5">
-        <h2 id="stack-heading" class="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+        <h2
+          id="stack-heading"
+          class="text-xl font-semibold tracking-tight text-[var(--text-primary)]"
+        >
           Stack &amp; Focus
         </h2>
         <div class="grid gap-4 sm:grid-cols-2">
-          {
-            SITE.stack.map((group) => (
-              <div class="surface-card rounded-xl p-5">
-                <h3 class="mb-3 font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
-                  {group.area}
-                </h3>
-                <div class="flex flex-wrap gap-2">
-                  {group.items.map((item) => (
-                    <TagBadge label={item.toLowerCase()} size="md" />
-                  ))}
-                </div>
+          {SITE.stack.map((group) => (
+            <div class="surface-card rounded-xl p-5">
+              <h3 class="mb-3 font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+                {group.area}
+              </h3>
+              <div class="flex flex-wrap gap-2">
+                {group.items.map((item) => (
+                  <TagBadge label={item.toLowerCase()} size="md" />
+                ))}
               </div>
-            ))
-          }
+            </div>
+          ))}
         </div>
       </section>
     </Reveal>
@@ -107,16 +112,14 @@ import { withBase } from '@/utils/url';
             You&apos;ll usually find me in a match, behind the wheel, or optimizing a factory line:
           </p>
           <div class="flex flex-wrap gap-2">
-            {
-              SITE.games.map((game, index) => (
-                <span class="meta-chip">
-                  <span class="text-[var(--text-faint)]" aria-hidden="true">
-                    0{index + 1}
-                  </span>
-                  <span class="text-[var(--text-primary)]">{game}</span>
+            {SITE.games.map((game, index) => (
+              <span class="meta-chip">
+                <span class="text-[var(--text-faint)]" aria-hidden="true">
+                  0{index + 1}
                 </span>
-              ))
-            }
+                <span class="text-[var(--text-primary)]">{game}</span>
+              </span>
+            ))}
           </div>
         </div>
       </section>

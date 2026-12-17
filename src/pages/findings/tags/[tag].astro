@@ -30,10 +30,7 @@ const { tag, findings, allFindings } = Astro.props;
 const childMap = getChildFindingsMap(allFindings);
 ---
 
-<BaseLayout
-  title={`#${tag} — Findings — ${SITE.name}`}
-  description={`Findings tagged #${tag}.`}
->
+<BaseLayout title={`#${tag} — Findings — ${SITE.name}`} description={`Findings tagged #${tag}.`}>
   <div class="space-y-8">
     <header class="space-y-3">
       <a
@@ -54,11 +51,9 @@ const childMap = getChildFindingsMap(allFindings);
     <section aria-label={`Findings tagged ${tag}`} class="space-y-3">
       <h2 class="sr-only">Findings tagged #{tag}</h2>
       <div class="space-y-3">
-        {
-          findings.map((finding) => (
-            <PostRow finding={finding} subPages={childMap.get(finding.id) ?? []} />
-          ))
-        }
+        {findings.map((finding) => (
+          <PostRow finding={finding} subPages={childMap.get(finding.id) ?? []} />
+        ))}
       </div>
     </section>
   </div>

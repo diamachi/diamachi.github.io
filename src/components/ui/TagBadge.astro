@@ -12,15 +12,13 @@ const baseClasses =
 const sizeClasses = size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-xs';
 ---
 
-{
-  href ? (
-    <a
-      href={href}
-      class={`${baseClasses} ${sizeClasses} hover:border-[var(--border-accent)] hover:text-[var(--text-primary)]`}
-    >
-      #{label}
-    </a>
-  ) : (
-    <span class={`${baseClasses} ${sizeClasses}`}>#{label}</span>
-  )
-}
+{href ? (
+  <a
+    href={href}
+    class={`${baseClasses} ${sizeClasses} hover:border-[var(--border-accent)] hover:text-[var(--text-primary)]`}
+  >
+    #{label}
+  </a>
+) : (
+  <span class={`${baseClasses} ${sizeClasses}`}>#{label}</span>
+)}

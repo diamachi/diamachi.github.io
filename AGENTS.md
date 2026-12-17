@@ -5,6 +5,7 @@ This file defines the rules and conventions for AI coding agents working on this
 ---
 
 ## 1. Core Philosophy
+
 - **HTML/CSS First:** Solve layout, theming, and animations with native HTML and CSS before reaching for JavaScript.
 - **Zero-JS by Default:** Keep Astro components static. Only ship client-side JavaScript when genuine interactivity is required (e.g., search, tag filtering, copy-to-clipboard).
 - **Small, Focused Files:** Keep components under ~150 lines. Extract repeated UI patterns into `src/components/ui/`.
@@ -13,6 +14,7 @@ This file defines the rules and conventions for AI coding agents working on this
 ---
 
 ## 2. Code Readability & Structure
+
 - **TypeScript Strictness:** Always type component `Props` explicitly using `interface Props`. Never use `any`.
 - **Naming Conventions:**
   - Components & Layouts: `PascalCase.astro` (e.g., `ProjectCard.astro`)
@@ -29,6 +31,7 @@ This file defines the rules and conventions for AI coding agents working on this
 ---
 
 ## 3. Performance & "Snappy" Standards
+
 - **Animations:**
   - Only animate GPU-composited properties: `transform` and `opacity`.
   - **Never** animate `width`, `height`, `top`, `left`, `margin`, or `padding`.
@@ -44,6 +47,7 @@ This file defines the rules and conventions for AI coding agents working on this
 ---
 
 ## 4. Styling Rules
+
 - Use Tailwind utility classes for layout, spacing, and typography.
 - Use CSS custom properties (defined in `src/styles/global.css`) for colors and design tokens so theming remains centralized.
 - Keep class lists readable: group by layout → spacing → typography → visual effects.
@@ -51,7 +55,8 @@ This file defines the rules and conventions for AI coding agents working on this
 ---
 
 ## 5. GitHub Pages & Build Hygiene
+
 - **Base Path Safety:** Never hardcode root-relative asset paths blindly if `base` is configured; use `import.meta.env.BASE_URL` or Astro's built-in URL helpers where appropriate.
 - **Content Validation:** Every new project or finding must conform to `src/content.config.ts`. Exclude `draft: true` posts in production builds.
-- **Verification Before Finishing:** Always run `npx astro check`, `npm run build`, and `npm run check:links` to ensure zero TypeScript errors, broken links, or schema violations.
-- **Project Covers:** Images in `src/assets/projects/` named `<project-slug>.<ext>` attach automatically via `src/utils/projectImages.ts`; keep that convention when adding projects.
+- **Verification Before Finishing:** Always run `npm run format:check`, `npx astro check`, `npm run build`, and `npm run check:links` to ensure consistent formatting, zero TypeScript errors, broken links, or schema violations. Use `npm run format` to fix formatting.
+- **Project Covers:** Default covers are inline SVG icons (Lucide) on gradient backgrounds via `src/components/ui/ProjectCover.astro` + `src/data/projectThemes.ts`. Optional images in `src/assets/projects/` named `<project-slug>.<ext>` override the default automatically via `src/utils/projectImages.ts`; keep that convention when adding projects.

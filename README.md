@@ -6,21 +6,38 @@ Personal portfolio and technical blog (**Findings**) for **Peeyush Yadav (`@diam
 
 ```bash
 npm install
-npm run dev          # local dev server
-npm run check        # TypeScript / Astro diagnostics
-npm run build        # production build + Pagefind search index
-npm run check:links  # verify internal links in dist/
+npm run dev           # local dev server at http://localhost:4321
+npm run format        # format everything with Prettier
+npm run check         # TypeScript / Astro diagnostics
+npm run build         # production build + Pagefind search index
+npm run check:links   # verify internal links in dist/
 ```
 
 ---
 
-## Adding a Project
+## TL;DR — Adding & Editing Content
+
+| I want to…                                          | Do this                                                                         |
+| --------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Add a blog post                                     | `npm run new:blog` → edit `src/content/findings/<slug>.mdx`                     |
+| Add a project                                       | `npm run new:project` → edit `src/content/projects/<slug>.mdx`                  |
+| Edit a project card **or** its page                 | Edit frontmatter (card/header) or MDX body in `src/content/projects/<slug>.mdx` |
+| Edit a blog post                                    | Edit `src/content/findings/<slug>.mdx`                                          |
+| Change my name, intro, email, socials, games, stack | Edit `src/data/site.ts`                                                         |
+| Change a project icon/accent                        | Edit `src/data/projectThemes.ts` or drop an image (below)                       |
+| Use my own project image                            | Add `src/assets/projects/<slug>.png` (auto-attached)                            |
+
+---
+
+## Adding & Editing a Project
 
 ```bash
 npm run new:project
 ```
 
-Or pass flags directly:
+The CLI asks only for **title**, **short description**, and **tags**. Everything else gets a sensible default and can be edited in the generated file.
+
+Non-interactive with flags:
 
 ```bash
 npm run new:project -- \
@@ -31,23 +48,52 @@ npm run new:project -- \
   --live "https://diamachi.github.io/new-tool/"
 ```
 
-This creates `src/content/projects/<kebab-case-slug>.mdx` → `/projects/<slug>/`.
+Optional flags: `--slug`, `--date YYYY-MM-DD`, `--repo ""` (no repo), `--live ""`.
 
-### Project cover images
+This creates `src/content/projects/<slug>.mdx` → `/projects/<slug>/`. Every project automatically appears on the homepage **Current Projects** section and on `/projects/`.
 
-Drop an image at:
+### Editing a project
+
+One file controls both the card and the page: `src/content/projects/<slug>.mdx`.
+
+```mdx
+---
+title: 'BruFin' # card + page title
+description: 'One-sentence pitch.' # card + page summary
+date: 2026-12-07 # card date
+tags: ['typescript', 'local-first'] # card tags + /projects/tags/<tag>/
+repoUrl: 'https://github.com/diamachi/BruFin'
+liveUrl: 'https://diamachi.github.io/brufin/'
+---
+
+## Overview
+
+Everything below the frontmatter is the project page content.
+```
+
+- **Frontmatter** = project card + detail-page header.
+- **Body** = the content shown after clicking the card.
+- `repoUrl` / `liveUrl` drive the detail-page buttons: **Visit Website ↗** + **Source ↗** when `liveUrl` exists, otherwise **Visit Project ↗** linking to the repo.
+- `tags` generate `/projects/tags/<tag>/` archive pages.
+
+### Project covers & icons
+
+By default, project cards use a compact Reddit-style header: the project name appears in its accent color on the left with a small gradient icon tile (inline SVG from [Lucide](https://lucide.dev), ISC license) on the right — no image files required. Themes are chosen automatically from tags, and per-project overrides live in `src/data/projectThemes.ts`:
+
+```ts
+const PROJECT_THEMES = {
+  brufin: { accent: '#5EEAD4', icon: 'wallet' },
+  'aula-studio': { accent: '#F59E0B', icon: 'keyboard' },
+};
+```
+
+To use your own image instead, drop it at:
 
 ```text
 src/assets/projects/<slug>.png   (also .jpg, .jpeg, .webp, .avif)
 ```
 
-It is picked up automatically — no frontmatter edit needed. Astro optimizes it to WebP automatically. Without an image, cards fall back to initials on a subtle gradient. To use a different filename, set `coverImage` manually in the frontmatter.
-
-Other project frontmatter fields:
-
-- `featured: true` shows the project in the homepage **Current Projects** section (all projects appear on `/projects/`).
-- `repoUrl` and `liveUrl` add the **Source ↗** and **Visit Website ↗** buttons on the detail page.
-- `tags` are lowercased automatically by the CLI and generate `/projects/tags/<tag>/` archive pages.
+It is picked up automatically as a compact thumbnail and optimized to WebP by Astro — no frontmatter edit needed. Delete the file to fall back to the icon. To use a different filename, set `coverImage` manually in frontmatter.
 
 Project pages are MDX, so you can use headings, lists, code blocks, tables, and components:
 
@@ -65,11 +111,13 @@ Describe what the project does.
 
 ---
 
-## Adding a Finding (Blog Post)
+## Adding & Editing a Finding (Blog Post)
 
 ```bash
 npm run new:blog
 ```
+
+The CLI asks only for **title**, **short summary**, and **tags**. Edit the generated `src/content/findings/<slug>.mdx` → `/findings/<slug>/` to write the post.
 
 Or with flags:
 
@@ -79,8 +127,6 @@ npm run new:blog -- \
   --summary "One-sentence overview." \
   --tags "linux,notes"
 ```
-
-This creates `src/content/findings/<kebab-case-slug>.mdx` → `/findings/<slug>/`.
 
 - Set `draft: true` (or pass `--draft`) while writing. Drafts appear in `npm run dev` and are excluded from production builds.
 - Tags automatically generate `/findings/tags/<tag>/` pages.
@@ -127,6 +173,19 @@ Update the homepage hero, About page, footer, meta description, and structured d
 
 ---
 
+## Formatting & Code Quality
+
+Prettier is configured with the Astro and Tailwind plugins (`.prettierrc.json`):
+
+```bash
+npm run format        # format all files
+npm run format:check  # CI-safe check (no writes)
+```
+
+Pull requests / pushes run `format:check`, `astro check`, `npm run build`, and `npm run check:links` via `.github/workflows/deploy.yml`.
+
+---
+
 ## Assets & SEO
 
 - `public/og-default.png` — 1200×630 social preview image (referenced by Open Graph / Twitter tags).
@@ -142,21 +201,21 @@ RSS was intentionally removed for now; it can be re-added later as `src/pages/rs
 
 ```text
 src/
-├── assets/projects/       # Auto-attached project cover images (<slug>.png)
+├── assets/projects/       # Optional custom project images (<slug>.png); empty by default
 ├── components/
-│   ├── layout/            # BaseHead, Navbar (mobile popover menu), Footer, ReadingProgress, PostSidebar
+│   ├── layout/            # BaseHead, Navbar (mobile popover menu), Footer, ReadingProgress, PostSidebar, MobileToc
 │   ├── motion/            # Reveal.astro (progressive enhancement; visible without JS)
-│   └── ui/                # ProjectCard, PostRow, BlogCarousel, RelatedFindings, SubPageList, TagBadge, Callout, CodeCopy
+│   └── ui/                # ProjectCard, ProjectCover, PostRow, BlogCarousel, RelatedFindings, SubPageList, TagBadge, Callout, CodeCopy
 ├── content/
-│   ├── projects/          # Project MDX files
+│   ├── projects/          # Project MDX files (frontmatter = card, body = page)
 │   └── findings/          # Blog / notes MDX files
-├── data/site.ts           # Single source of truth for personal info
+├── data/
+│   ├── site.ts            # Single source of truth for personal info
+│   └── projectThemes.ts   # Default cover gradient accents + Lucide SVG icons
 ├── layouts/               # BaseLayout, PostLayout, ProjectLayout
-├── pages/                 # Routes: /, /projects, /findings, /about, tag archives, 404
+├── pages/                 # Routes: /, /projects/, /findings/, /about/, tag archives, 404
 ├── plugins/               # rehypeHeadingLinks (adds # anchors to headings)
 ├── scripts/               # Client behavior: blogCarousel, findingsSearch, tocHighlight
 ├── styles/global.css      # Theme tokens, component classes, prose styles
 └── utils/                 # content queries, url helpers, project image resolver, reading time, dates
 ```
-
-Deployments run automatically from `main` via `.github/workflows/deploy.yml` (`astro check`, `npm run build`, `npm run check:links`).

@@ -8,7 +8,12 @@ const projectCovers = import.meta.glob<{ default: ImageMetadata }>(
 );
 
 function fileNameWithoutExtension(path: string): string {
-  return path.split('/').pop()?.replace(/\.[^.]+$/, '') ?? '';
+  return (
+    path
+      .split('/')
+      .pop()
+      ?.replace(/\.[^.]+$/, '') ?? ''
+  );
 }
 
 /**

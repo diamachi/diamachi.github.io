@@ -57,33 +57,33 @@ const next = hierarchy?.next ?? null;
           >
             Findings
           </a>
-          {
-            parent && (
-              <>
-                <span aria-hidden="true" class="text-[var(--text-faint)]">/</span>
-                <a
-                  href={withBase(`/findings/${parent.id}/`)}
-                  class="transition-colors duration-150 hover:text-[var(--accent)]"
-                >
-                  {parent.data.title}
-                </a>
-              </>
-            )
-          }
-          <span aria-hidden="true" class="text-[var(--text-faint)]">/</span>
+          {parent && (
+            <>
+              <span aria-hidden="true" class="text-[var(--text-faint)]">
+                /
+              </span>
+              <a
+                href={withBase(`/findings/${parent.id}/`)}
+                class="transition-colors duration-150 hover:text-[var(--accent)]"
+              >
+                {parent.data.title}
+              </a>
+            </>
+          )}
+          <span aria-hidden="true" class="text-[var(--text-faint)]">
+            /
+          </span>
           <span class="text-[var(--text-primary)]">{title}</span>
         </nav>
 
         <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs text-[var(--text-faint)]">
           <time datetime={publishedAt.toISOString()}>{formatDate(publishedAt)}</time>
-          {
-            updatedAt && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span>Updated {formatDate(updatedAt)}</span>
-              </>
-            )
-          }
+          {updatedAt && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>Updated {formatDate(updatedAt)}</span>
+            </>
+          )}
           <span aria-hidden="true">·</span>
           <span>{readingTime}</span>
         </div>
@@ -93,15 +93,13 @@ const next = hierarchy?.next ?? null;
         </h1>
         <p class="text-base leading-relaxed text-[var(--text-muted)]">{summary}</p>
 
-        {
-          tags.length > 0 && (
-            <div class="flex flex-wrap gap-1.5 pt-1" data-pagefind-ignore>
-              {tags.map((tag) => (
-                <TagBadge label={tag} href={tagHref('findings', tag)} />
-              ))}
-            </div>
-          )
-        }
+        {tags.length > 0 && (
+          <div class="flex flex-wrap gap-1.5 pt-1" data-pagefind-ignore>
+            {tags.map((tag) => (
+              <TagBadge label={tag} href={tagHref('findings', tag)} />
+            ))}
+          </div>
+        )}
       </header>
 
       <MobileToc headings={tocHeadings} />
@@ -116,18 +114,16 @@ const next = hierarchy?.next ?? null;
 
     <CodeCopy />
 
-    {
-      (tocHeadings.length > 0 || siblings.length > 0) && (
-        <aside class="hidden lg:block" data-pagefind-ignore>
-          <PostSidebar
-            headings={tocHeadings}
-            parent={parent}
-            siblings={siblings}
-            currentId={finding.id}
-          />
-        </aside>
-      )
-    }
+    {(tocHeadings.length > 0 || siblings.length > 0) && (
+      <aside class="hidden lg:block" data-pagefind-ignore>
+        <PostSidebar
+          headings={tocHeadings}
+          parent={parent}
+          siblings={siblings}
+          currentId={finding.id}
+        />
+      </aside>
+    )}
   </div>
 </BaseLayout>
 

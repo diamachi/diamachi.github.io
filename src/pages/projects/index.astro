@@ -25,20 +25,20 @@ const tags = getUniqueTags(projects);
       </p>
     </header>
 
-    {
-      tags.length > 0 && (
-        <div class="flex flex-wrap items-center gap-2" aria-label="Browse projects by tag">
-          {tags.map((tag) => (
-            <TagBadge label={tag} href={tagHref('projects', tag)} />
-          ))}
-        </div>
-      )
-    }
+    {tags.length > 0 && (
+      <div class="flex flex-wrap items-center gap-2" aria-label="Browse projects by tag">
+        {tags.map((tag) => (
+          <TagBadge label={tag} href={tagHref('projects', tag)} />
+        ))}
+      </div>
+    )}
 
     <section aria-label="All projects" class="space-y-4">
       <h2 class="sr-only">All projects</h2>
       <div class="grid gap-4 md:grid-cols-2">
-        {projects.map((project) => <ProjectCard project={project} />)}
+        {projects.map((project) => (
+          <ProjectCard project={project} />
+        ))}
       </div>
     </section>
   </div>

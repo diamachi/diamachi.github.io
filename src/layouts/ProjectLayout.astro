@@ -1,13 +1,12 @@
 ---
-import { Image } from 'astro:assets';
-
 import CodeCopy from '@/components/ui/CodeCopy.astro';
+import ProjectCover from '@/components/ui/ProjectCover.astro';
 import TagBadge from '@/components/ui/TagBadge.astro';
+import { getProjectTheme } from '@/data/projectThemes';
 import { SITE } from '@/data/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import type { ProjectEntry } from '@/utils/content';
 import { formatDate } from '@/utils/formatDate';
-import { getProjectCover } from '@/utils/projectImages';
 import { tagHref, withBase } from '@/utils/url';
 
 interface Props {
@@ -16,7 +15,7 @@ interface Props {
 
 const { project } = Astro.props;
 const { title, description, date, tags, repoUrl, liveUrl } = project.data;
-const coverImage = getProjectCover(project);
+const theme = getProjectTheme(project);
 
 const projectJsonLd = {
   '@type': 'SoftwareSourceCode',
@@ -40,77 +39,65 @@ const projectJsonLd = {
         ← All projects
       </a>
 
-      <div class="space-y-3">
-        <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-[var(--text-faint)]">
-          <time datetime={date.toISOString()}>{formatDate(date)}</time>
+      <div class="flex items-start justify-between gap-4">
+        <div class="min-w-0 space-y-3">
+          <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-[var(--text-faint)]">
+            <time datetime={date.toISOString()}>{formatDate(date)}</time>
+          </div>
+          <h1
+            class="text-3xl font-semibold tracking-tight sm:text-4xl"
+            style={`color: ${theme.accent}`}
+          >
+            {title}
+          </h1>
+          <p class="text-base leading-relaxed text-[var(--text-muted)]">{description}</p>
         </div>
-        <h1 class="text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-          {title}
-        </h1>
-        <p class="text-base leading-relaxed text-[var(--text-muted)]">{description}</p>
+        <ProjectCover project={project} />
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
         <div class="flex flex-wrap gap-1.5">
-          {
-            tags.map((tag) => (
-              <TagBadge label={tag} href={tagHref('projects', tag)} />
-            ))
-          }
+          {tags.map((tag) => (
+            <TagBadge label={tag} href={tagHref('projects', tag)} />
+          ))}
         </div>
 
         <div class="flex flex-wrap gap-2.5">
-          {
-            liveUrl ? (
-              <>
-                <a
-                  href={liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn-primary btn-sm"
-                >
-                  Visit Website ↗
-                </a>
-                {repoUrl && (
-                  <a
-                    href={repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="btn btn-secondary btn-sm"
-                  >
-                    Source ↗
-                  </a>
-                )}
-              </>
-            ) : (
-              repoUrl && (
+          {liveUrl ? (
+            <>
+              <a
+                href={liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary btn-sm"
+              >
+                Visit Website ↗
+              </a>
+              {repoUrl && (
                 <a
                   href={repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="btn btn-primary btn-sm"
+                  class="btn btn-secondary btn-sm"
                 >
-                  Visit Project ↗
+                  Source ↗
                 </a>
-              )
+              )}
+            </>
+          ) : (
+            repoUrl && (
+              <a
+                href={repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary btn-sm"
+              >
+                Visit Project ↗
+              </a>
             )
-          }
+          )}
         </div>
       </div>
-
-      {
-        coverImage && (
-          <div class="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-zinc-950">
-            <Image
-              src={coverImage}
-              alt={`${title} cover`}
-              width={800}
-              height={420}
-              class="w-full object-cover"
-            />
-          </div>
-        )
-      }
     </header>
 
     <div class="prose-editorial" data-article-body>
