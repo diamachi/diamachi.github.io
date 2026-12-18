@@ -65,7 +65,7 @@ const { findings, childCounts = new Map<string, number>() } = Astro.props;
     <div
       data-carousel-track
       tabindex="0"
-      class="carousel-track flex snap-x snap-mandatory gap-4 overflow-x-auto rounded-lg pb-2"
+      class="carousel-track -mx-1 -mt-2 flex snap-x snap-mandatory gap-4 overflow-x-auto rounded-lg px-1 pt-2 pb-2"
     >
       {findings.map((finding, index) => {
         const subCount = childCounts.get(finding.id) ?? 0;
