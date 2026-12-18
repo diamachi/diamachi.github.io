@@ -1,0 +1,58 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+  size?: 'full' | 'md';
+}
+
+const { src, alt, caption, size = 'full' } = Astro.props;
+---
+
+<figure class:list={['figure', { 'figure--md': size === 'md' }]}>
+  <Image
+    src={src}
+    alt={alt}
+    widths={size === 'md' ? [448, 672, 896] : [640, 960, 1280]}
+    sizes={size === 'md' ? '(min-width: 768px) 512px, 100vw' : '(min-width: 768px) 720px, 100vw'}
+    class="figure-image"
+    loading="lazy"
+    decoding="async"
+  />
+  {caption && <figcaption class="figure-caption">{caption}</figcaption>}
+</figure>
+
+<style>
+  .figure {
+    margin: 2rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .figure--md {
+    max-width: 32rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .figure :global(.figure-image) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.75rem;
+    background-color: #0b0c0e;
+  }
+
+  .figure-caption {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.55;
+    text-align: center;
+    color: var(--text-faint);
+  }
+</style>

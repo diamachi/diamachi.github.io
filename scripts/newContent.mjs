@@ -258,6 +258,20 @@ async function createFinding({ flags, title, rl, today }) {
 /* -------------------------------------------------------------------------- */
 
 async function findCoverFile(slug) {
+  // Preferred: src/assets/projects/<slug>/cover.<ext> (or any image in that folder)
+  try {
+    const folder = path.join(PROJECT_ASSETS_DIR, slug);
+    const files = (await readdir(folder))
+      .filter((file) => COVER_EXTENSIONS.includes(path.extname(file).toLowerCase()))
+      .sort((a, b) => a.localeCompare(b));
+    const cover =
+      files.find((file) => path.basename(file, path.extname(file)) === 'cover') ?? files[0];
+    if (cover) return `${slug}/${cover}`;
+  } catch {
+    // Folder does not exist; try the legacy flat file below.
+  }
+
+  // Legacy: src/assets/projects/<slug>.<ext>
   try {
     const files = await readdir(PROJECT_ASSETS_DIR);
     return files.find((file) => {
@@ -306,7 +320,7 @@ async function createProject({ flags, title, rl, today }) {
     console.log(`Cover found: src/assets/projects/${cover} (attached automatically)`);
   } else {
     console.log(
-      `Using the default icon. Optional: drop an image at src/assets/projects/${slug}.png`,
+      `Using the default icon. Optional: drop a cover at src/assets/projects/${slug}/cover.png`,
     );
   }
   console.log('Edit that file for both the project card and the project page.');

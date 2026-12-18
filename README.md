@@ -43,7 +43,7 @@ When you create a post or project from the terminal, the generated file opens au
 | Edit a blog post                                    | Edit `src/content/findings/<slug>.mdx`                                          |
 | Change my name, intro, email, socials, games, stack | Edit `src/data/site.ts`                                                         |
 | Change a project icon/accent                        | Edit `src/data/projectThemes.ts` or drop an image (below)                       |
-| Use my own project image                            | Add `src/assets/projects/<slug>.png` (auto-attached)                            |
+| Use my own project image                            | Add `src/assets/projects/<slug>/cover.png` (auto-attached)                      |
 
 ---
 
@@ -105,13 +105,13 @@ const PROJECT_THEMES = {
 };
 ```
 
-To use your own image instead, drop it at:
+To use your own image instead, keep it in a folder named after the project slug:
 
 ```text
-src/assets/projects/<slug>.png   (also .jpg, .jpeg, .webp, .avif)
+src/assets/projects/<project-slug>/cover.png   (also .jpg, .jpeg, .webp, .avif)
 ```
 
-It is picked up automatically as a compact thumbnail and optimized to WebP by Astro — no frontmatter edit needed. Delete the file to fall back to the icon. To use a different filename, set `coverImage` manually in frontmatter.
+`cover.*` is preferred; any other image in that folder also works (first alphabetically). It is picked up automatically as a compact thumbnail and optimized to WebP by Astro — no frontmatter edit needed. Delete the folder/file to fall back to the icon. To use a different filename, set `coverImage` manually in frontmatter. Legacy flat files at `src/assets/projects/<project-slug>.png` are still supported.
 
 Project pages are MDX, so you can use headings, lists, code blocks, tables, and components:
 
@@ -156,6 +156,32 @@ npm run new:blog -- \
 - Tags automatically generate `/findings/tags/<tag>/` pages.
 - Headings (`##` / `###`) get anchor links, a sticky desktop table of contents, a mobile collapsible TOC, reading time, reading progress, and copy buttons on code blocks.
 - Search on `/findings/` is powered by Pagefind at build time.
+
+### Finding images
+
+Keep a post's images in a folder named after the finding slug:
+
+```text
+src/assets/findings/<finding-slug>/
+├── overview.png
+├── network.png
+└── ...
+```
+
+Import them in the MDX file and render through the shared `Figure` component (responsive Astro `<Image>`, rounded border, caption):
+
+```mdx
+import Figure from '@/components/ui/Figure.astro';
+import overview from '@/assets/findings/how-i-setup-my-home-lab/overview.png';
+
+<Figure
+  src={overview}
+  alt="Homarr dashboard overview"
+  caption="Atlas Preview in Homarr — host health, storage usage, and weather at a glance."
+/>
+```
+
+Use `size="md"` for small panels so they stay centered at a comfortable width.
 
 ### Multi-page guides (sub-pages)
 
@@ -225,11 +251,13 @@ RSS was intentionally removed for now; it can be re-added later as `src/pages/rs
 
 ```text
 src/
-├── assets/projects/       # Optional custom project images (<slug>.png); empty by default
+├── assets/
+│   ├── findings/          # Finding images grouped in <finding-slug>/ folders
+│   └── projects/          # Optional custom project images in <project-slug>/ folders
 ├── components/
 │   ├── layout/            # BaseHead, Navbar (mobile popover menu), Footer, ReadingProgress, PostSidebar, MobileToc
 │   ├── motion/            # Reveal.astro (progressive enhancement; visible without JS)
-│   └── ui/                # ProjectCard, ProjectCover, PostRow, BlogCarousel, RelatedFindings, SubPageList, TagBadge, Callout, CodeCopy
+│   └── ui/                # ProjectCard, ProjectCover, PostRow, Figure, BlogCarousel, RelatedFindings, SubPageList, TagBadge, Callout, CodeCopy
 ├── content/
 │   ├── projects/          # Project MDX files (frontmatter = card, body = page)
 │   └── findings/          # Blog / notes MDX files

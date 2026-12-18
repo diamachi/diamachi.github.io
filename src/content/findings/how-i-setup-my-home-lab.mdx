@@ -1,0 +1,282 @@
+---
+title: 'Home-Lab Setup'
+summary: 'One HP mini desktop quietly runs the household apps, downloads, document archive, ebook library, game panel, a dormant Windows VM, and a fleet of custom metrics services — behind an OpenWrt router handling Wi-Fi, DNS filtering, and Tailscale.'
+publishedAt: 2026-12-18
+tags: ['homelab', 'linux', 'docker', 'openwrt', 'tailscale', 'python', 'self-hosting']
+draft: false
+---
+
+import Callout from '@/components/ui/Callout.astro';
+import Figure from '@/components/ui/Figure.astro';
+
+import dashboardAdguard from '@/assets/findings/how-i-setup-my-home-lab/adguard.png';
+import dashboardApps from '@/assets/findings/how-i-setup-my-home-lab/apps.png';
+import dashboardAtlasWindows from '@/assets/findings/how-i-setup-my-home-lab/atlas-windows.png';
+import dashboardAtlasWindowsRunning from '@/assets/findings/how-i-setup-my-home-lab/atlas-windows-running.png';
+import dashboardContainers from '@/assets/findings/how-i-setup-my-home-lab/containers.png';
+import dashboardGameServers from '@/assets/findings/how-i-setup-my-home-lab/game-servers.png';
+import dashboardNetwork from '@/assets/findings/how-i-setup-my-home-lab/network.png';
+import dashboardOverview from '@/assets/findings/how-i-setup-my-home-lab/overview.png';
+
+**atlas** is my always-on Linux server: a single HP EliteDesk 800 G5 Desktop Mini on the home LAN. It runs the apps, downloads, document archive, ebook library, game panel, a dormant Windows VM, and a small fleet of custom metrics services that feed a Homarr dashboard — all behind a separate OpenWrt router downstream from the ISP router that handles Wi-Fi, DNS filtering, and Tailscale.
+
+It is not exposed to the public internet. There is no active host firewall, so everything it runs is reachable from devices on the LAN — fine for a trusted home network, but will require hardening if exposed.
+
+<Figure
+  src={dashboardOverview}
+  alt="Homarr dashboard overview showing CPU, memory, power, temperature, uptime, and storage usage for atlas-home."
+  caption="Atlas Preview in Homarr — host health, storage usage, and Bengaluru weather at a glance."
+/>
+
+## What it's used for
+
+- **Home automation** — Home Assistant watches the house and runs automations, such as turning on bedroom lights at sunset.
+- **Documents & books** — Paperless-ngx indexes scanned paperwork; Grimmory serves an ebook and comic library from the USB HDD.
+- **Downloads** — Motrix is a browser-accessible download manager writing straight to the HDD or SSD.
+- **Personal finance** — BruFin, my self-hosted finance tracker, runs here too.
+- **Game hosting** — Pelican Panel + Wings can spin up game servers in Docker.
+- **Windows VM** — a debloated Windows 11 VM (Tiny11) sits ready for occasional use over RDP when started.
+- **Dashboard & metrics** — Homarr is the landing page; custom Python services expose hardware, Docker, router, app, VM, and speed-test telemetry as JSON.
+- **File sharing** — Samba serves files to Windows, macOS, and Linux devices on the LAN.
+
+<Figure
+  src={dashboardApps}
+  alt="Homarr launcher tiles for BruFin, Portainer, and Home Assistant."
+  caption="A few tiles from the Homarr launcher: BruFin, Portainer, and Home Assistant."
+/>
+
+## Hardware & firmware
+
+| Component  | Detail                                                                                              |
+| ---------- | --------------------------------------------------------------------------------------------------- |
+| Machine    | HP EliteDesk 800 G5 Desktop Mini                                                                    |
+| CPU        | Intel Core i5-9500T @ 2.20 GHz — 6 cores / 6 threads, VT-x, 9 MiB L3                                |
+| RAM        | 30 GiB usable (typically 32 GiB installed; about 2 GiB reserved by firmware and the integrated GPU) |
+| Swap       | 8 GiB swapfile at `/swap.img`                                                                       |
+| OS         | Ubuntu 26.04.1 LTS "Resolute Raccoon", kernel `7.0.0-43-generic`                                    |
+| Bootloader | UEFI with GRUB; EFI partition at `/boot/efi`                                                        |
+
+### Physical drives
+
+| Device    | Size     | Type                            | Role                                                               |
+| --------- | -------- | ------------------------------- | ------------------------------------------------------------------ |
+| `nvme0n1` | 119.2 GB | NVMe SSD (Samsung 128 GB)       | OS, `/opt` services, `/home/atlas`, Docker engine metadata         |
+| `nvme1n1` | 238.5 GB | NVMe SSD (FOXIN 256 GB)         | `/srv`: application state, databases, VMs, game servers            |
+| `sdb`     | 4.5 TB   | USB HDD (rotational, One Touch) | `/mnt/atlas-hdd`: bulk media, downloads, ebook library, recordings |
+| `sdc`     | 465.8 GB | USB NVMe bridge (RTL9210C)      | `/mnt/atlas-ssd`: fast downloads staging                           |
+
+That comes to roughly 6.2 TB of raw storage, split between two internal NVMe drives and two USB drives.
+
+## Storage & files
+
+| Mount            | Device      | Filesystem | Size · used        | What's there                                                                             |
+| ---------------- | ----------- | ---------- | ------------------ | ---------------------------------------------------------------------------------------- |
+| `/`              | `nvme0n1p2` | ext4       | 116 G · 31 G (29%) | OS, `/opt` services, `/home/atlas`, Docker metadata                                      |
+| `/srv`           | `nvme1n1p1` | ext4       | 234 G · 30 G (14%) | `apps/`, `appdata/`, `vms/`, `pelican/`, `gameservers/`                                  |
+| `/mnt/atlas-hdd` | `sdb2`      | exFAT      | 4.6 T · 386 G (9%) | Bulk media, `Downloads/`, `Downloads/Reading/`, `Movies/`, `Recordings/`, `pc/`, `save/` |
+| `/mnt/atlas-ssd` | `sdc1`      | exFAT      | 466 G · under 1 M  | `Downloads/` staging for Motrix                                                          |
+
+### How the mounts are configured
+
+`/etc/fstab` mounts both USB drives at boot with `nofail` so the server still boots if a drive is unplugged. They are mounted with UID/GID 1000 (`atlas`) and `fmask=0133,dmask=0022`: files are read/write for `atlas` and read-only for everyone else, with directories world-readable and traversable.
+
+exFAT was chosen for portability with Windows and macOS machines. The trade-off is no POSIX permissions and no journaling on those drives — clean unmounts matter.
+
+<Callout type="tip" title="Where to put what">
+  Application databases, configs, and VM images belong under `/srv` (ext4, reliable). Large
+  downloads, media libraries, and files that might move to another machine belong on
+  `/mnt/atlas-hdd` or `/mnt/atlas-ssd`.
+</Callout>
+
+### What lives where
+
+- **`/srv/apps`** — Docker app data: `paperless/` (`consume`, `data`, `export`, `media`, plus Postgres and Redis), `grimmory/` (`data`, `db`).
+- **`/srv/appdata`** — `homeassistant/`, `homarr/`, `motrix/`, `speedtest/`.
+- **`/srv/vms`** — Windows VM definition, QCOW2 disk image, ISOs.
+- **`/srv/pelican`** — Pelican Panel data and logs (`root:pelican`, mode `750`).
+- **`/srv/gameservers`** — Wings daemon state, volumes, logs, backups, archives, `wings.db`, `states.json`.
+- **`/mnt/atlas-hdd`** — `Downloads/` (including `Downloads/Reading` for Grimmory), `Recordings/`.
+- **`/mnt/atlas-ssd`** — `Downloads/` for high speed transfers to other machines.
+- **`/opt/atlas-*`** — source code and `.env` files for the custom metrics and control services.
+
+## Network & router
+
+### On the host
+
+- `eno1` gets `192.168.1.235/24` by DHCP from the router at `192.168.1.1`; `.235` is reserved for `atlas` in the router's DHCP pool.
+- Avahi publishes `atlas-home.local` via mDNS, and `wsdd2` advertises the SMB host for Windows network discovery.
+- There is no Tailscale client on the host — Tailscale runs on the router, and `atlas-router-metrics` reads its status over SSH.
+
+Each compose project gets its own Docker bridge network (`homarr_default`, `paperless-network`, `grimmory-network`, `motrix_default`, `brufin_default`, `pelican_pelican`). The default `docker0` bridge exists as well. `pelican0` (Wings) and `virbr0` (libvirt) exist but are down while no game server or VM is running.
+
+### OpenWrt router
+
+The network's front door is a **JioRouter AX6000 (JIDU6J01)** running **OpenWrt 25.12.6** (Linux 6.12.112) — a 4-core ARMv8 Cortex-A53 with about 484 MiB RAM, a 95 MiB overlay at 17% used, and load 0.00.
+
+- **WAN:** `192.168.88.2/24` behind an upstream gateway at `192.168.88.1` on a private network, so the home LAN is behind double NAT. The router receives no IPv6 prefix delegation, so LAN clients use a ULA prefix only. DMZ is pointed to the downstream router IP.
+- **Firewall:** nftables/fw4 with defaults `input=REJECT`, `forward=REJECT`, `output=ACCEPT`, and SYN-flood protection on. Zones are `lan` (trusted), `wan` (reject/drop with masquerading and no port forwards), and `tailscale` (accept, forwarding both ways with `lan`). MTU clamping is enabled on WAN and Tailscale.
+
+<Figure
+  src={dashboardNetwork}
+  alt="Homarr widgets showing OpenWrt router memory and WAN traffic, Tailscale peers, internet speed results, and Paperless-ngx stats."
+  caption="Network widgets: OpenWrt health and WAN traffic, Tailscale status, internet speed, and Paperless-ngx stats."
+/>
+
+### DNS & ad blocking
+
+```text
+LAN client → :53
+  firewall DNAT (Intercept-LAN-DNS)
+    → AdGuard Home :53
+        ├─ local names, /lan/, /ts.net/ → dnsmasq :54
+        └─ everything else → Cloudflare DoH (load-balanced)
+```
+
+- **AdGuard Home 0.107.80** owns port 53 and serves its admin UI on `192.168.1.1:3000`. It runs jailed as `adguardhome`. DNSSEC is on, cache is 4 MiB, rate limit is 20, ANY queries are refused, and the enabled filter is the Hagezi multi blocklist. The query log lives in volatile `/tmp`, so it does not survive a reboot.
+- **dnsmasq** was moved to port **54** so AdGuard can own port 53. It handles DHCPv4 on UDP 67, serves local names in the `lan` domain, and forwards `/ts.net/` queries to Tailscale's MagicDNS at `100.100.100.100`.
+- The firewall's `Intercept-LAN-DNS` rule DNATs all LAN-originated TCP/UDP port 53 traffic to the router's AdGuard, so clients cannot bypass filtering by hardcoding another DNS server.
+
+<Figure
+  src={dashboardAdguard}
+  alt="AdGuard Home widget showing 0.00 blocked today, 522.00 queries today, 177.56k domains on blocklist, and status ENABLED."
+  caption="AdGuard Home widget: queries today, blocklist size, and resolver status."
+  size="md"
+/>
+
+### Tailscale & access policy
+
+Tailscale runs on the router node and advertises the subnet routes `192.168.1.0/24` and `192.168.1.235/32`, which is what makes `atlas-home` and the rest of the LAN reachable from remote devices on the tailnet. The router is not an exit node, and Tailscale SSH on the router is off. `atlas-router-metrics` SSHes into the router and reads `tailscale status --json` for the dashboard.
+
+The tailnet firewall is defined in Tailscale's Access Controls (HuJSON) and is **default-deny, additive, with no global allow-all rule**:
+
+- **Owners** have unrestricted access to all devices and ports, plus `autogroup:internet` for exit-node use. Tailscale SSH is limited to owners and their own devices with `action: check`.
+- **Gamers** (friends) are granted only a few game ports on `atlas-home`:
+
+| Game         | Ports                              |
+| ------------ | ---------------------------------- |
+| Minecraft    | `tcp:25565`                        |
+| Terraria     | `tcp:7777`                         |
+| Valheim      | `udp:2456-2458`                    |
+| Satisfactory | `tcp:7778`, `udp:7778`, `tcp:8888` |
+
+Everything else is denied: SSH, Cockpit, Portainer, Docker API, SMB, SFTP, Pelican/Wings, Home Assistant, Homarr, the metrics ports, databases, web ports, and the router/upstream gateways. Automated ACL tests run on every policy save and assert both that owners can reach the listed services and that friends are denied the private ones.
+
+<Callout type="warning" title="Game ports are permanently allowed">
+  All four games are authorized whether or not a server is running. Never put a private service on
+  one of those ports — friends can reach anything listening there on `atlas-home`. Adding a friend
+  only means adding them to the gamers group; no grant changes are needed.
+</Callout>
+
+## Applications: Docker & systemd
+
+Every app container uses restart policy `unless-stopped`, so it comes back after a reboot or Docker restart. Persistent data is bind-mounted from `/srv` or `/mnt`; Docker's own metadata lives on the root filesystem.
+
+| Container       | Port             | What it does                                                                                                                 |
+| --------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `homarr`        | `:7575`          | Dashboard/start page with integrations; shares `homarr_default` with Motrix and mounts the Docker socket                     |
+| `portainer`     | `:9443` HTTPS    | Docker management UI (CE LTS) with `portainer_data` volume                                                                   |
+| `homeassistant` | host net `:8123` | Home automation hub, version 2026.11.1; config on `/srv/appdata/homeassistant`, SQLite state DB, go2rtc for camera streaming |
+| `paperless`     | `:8301`          | Document scan/OCR archive (Paperless-ngx 3.5.0) with PostgreSQL 18 and Valkey 9 on `paperless-network`                       |
+| `grimmory`      | `:6060`          | Self-hosted ebook/comic library and reader (v3.6.0) backed by MariaDB 11.4 on `grimmory-network`                             |
+| `motrix`        | `:9999`          | Web download manager (2.4.3, aria2 backend) writing to HDD and SSD download folders; also on `homarr_default`                |
+| `brufin`        | `:8780`          | Self-hosted personal finance tracker (`diamachi/brufin:v0.7.3`) with a named data volume                                     |
+| `pelican-panel` | `:8085`          | Pelican game server control panel (Laravel + Caddy + PHP-FPM) on `pelican_pelican`                                           |
+
+The paperless stack adds `paperless-db` (PostgreSQL 18) and `paperless-redis` (Valkey 9), and Grimmory adds `grimmory-db` (MariaDB 11.4) — bringing the total to **11 running containers**. All health-checked containers report healthy.
+
+<Figure
+  src={dashboardContainers}
+  alt="Docker Containers widget listing BruFin, grimmory, grimmory-db, Homarr, Home Assistant, Motrix, Paperless, and its database and cache with CPU and memory usage."
+  caption="Docker Containers widget: 11 of 15 containers running, with live CPU and memory usage."
+  size="md"
+/>
+
+<Callout type="warning" title="The compose files are missing">
+  Container labels point at `/data/compose/<n>/docker-compose.yml`, but `/data` does not exist on the host. The running containers and their inspect metadata are the de-facto configuration. Don't run `docker compose down` expecting to bring things back up — reconstruct the compose definitions from `docker inspect` first.
+</Callout>
+
+### Home Assistant
+
+Home Assistant runs with `network_mode: host` so it can bind directly to host ports and do LAN device discovery (mDNS and friends). The config directory is mounted from `/srv/appdata/homeassistant` to `/config`, along with `/etc/localtime` and the host D-Bus socket read-only. A `go2rtc` process inside the container handles camera streaming and WebRTC.
+
+### Pelican Panel + Wings
+
+Pelican Panel is the web UI/API for managing game servers; Wings is the native systemd daemon that actually launches each game server as a Docker container with its own filesystem and limits.
+
+- **Panel:** `pelican-panel` container on `:8085`, data in `/srv/pelican/data`, logs in `/srv/pelican/logs`.
+- **Wings:** `/usr/local/bin/wings`, config at `/etc/pelican/config.yml` (root-only). API on `:8080` (requires a bearer token; version `v1.0.0-rc.2`) and SFTP on `:2022`.
+- **Game data:** `/srv/gameservers` with per-server volumes, logs, backups, archives, `wings.db`, and `states.json`.
+
+<Figure
+  src={dashboardGameServers}
+  alt="Homarr Game servers widget listing Homestead, Satisfactory, Terraria, and Valheim as stopped on Pelican at atlas-home."
+  caption="Pelican game servers on the Homarr dashboard: Homestead, Satisfactory, Terraria, and Valheim — all stopped for now."
+  size="md"
+/>
+
+### BruFin
+
+BruFin is my self-hosted personal finance tracker (React web UI + Python backend). It runs as a single container on its own bridge, maps container port 8080 to host port 8780, and stores its data in the `brufin_brufin-data` Docker volume.
+
+## Custom `atlas-*` services
+
+Nine small Python HTTP services turn host and app state into JSON for the dashboard — plus VM control and speed testing. Each is a standalone script at `/opt/atlas-<name>/server.py` run by a dedicated systemd unit, built on the standard library's `http.server`. Most bind only to `192.168.1.235`, cache samples in background threads, and return JSON at one fixed path.
+
+| Service                   | Port | Endpoint(s)                                                                 | Runs as           | What it reports or does                                                                                                           |
+| ------------------------- | ---- | --------------------------------------------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `atlas-metrics`           | 8765 | `/metrics`                                                                  | root              | Hardware telemetry: CPU load/temperature/power via a `turbostat` sampler, memory, per-disk usage, uptime                          |
+| `atlas-docker-metrics`    | 8766 | `/docker`                                                                   | root              | Per-container CPU, memory, network, and I/O stats from `docker stats` / `docker ps`, cached for 2 s                               |
+| `atlas-router-metrics`    | 8767 | `/router`, `/tailscale`                                                     | atlas             | Persistent SSH connection to the OpenWrt router; reads `ubus` system/WAN info (1 s) and `tailscale status --json` (10 s)          |
+| `atlas-pelican-metrics`   | 8768 | `/games`                                                                    | root              | Lists game servers from the Pelican API and merges matching Docker stats                                                          |
+| `atlas-paperless-metrics` | 8769 | `/paperless`                                                                | atlas             | Document counts, tags, task queue, and folder sizes from Paperless and disk, refreshed every 30 s                                 |
+| `atlas-clock-weather`     | 8770 | `/clock`                                                                    | atlas             | Time for `Asia/Kolkata` and weather for Bengaluru via Open-Meteo                                                                  |
+| `atlas-vm-metrics`        | 8771 | `/vm`                                                                       | `atlas-vm-agent`  | State and resource metrics for the `atlas-windows` libvirt VM                                                                     |
+| `atlas-vm-control`        | 8772 | `/health`, POST `/vm/start`, `/vm/shutdown`, `/vm/restart`, `/vm/force-off` | `atlas-vm-agent`  | Bearer-token control API for the Windows VM; graceful actions via the guest agent, `force-off` destroys immediately               |
+| `atlas-speedtest`         | 8773 | GET `/speedtest`, POST `/speedtest/run`                                     | `atlas-speedtest` | Latest stored speedtest result and link speed; token-protected POST runs the Speedtest CLI with a 60 s cooldown and 120 s timeout |
+
+Two related systemd units complete the picture:
+
+- **`atlas-rdp-nat.service`** (oneshot, enabled) installs iptables DNAT + FORWARD rules so LAN traffic to `192.168.1.235:3389` (TCP and UDP) reaches the Windows VM at `192.168.122.182:3389`.
+- **`atlas-rdp.service` + `atlas-rdp.socket`** are an alternative `systemd-socket-proxyd` RDP path. The socket is disabled, so only the DNAT path is armed.
+
+Most GET endpoints are unauthenticated JSON intended for LAN dashboard widgets. Only state-changing endpoints require a bearer token (`VM_TOKEN` for VM control, `SPEEDTEST_TOKEN` for triggering a speed test), and the Pelican and Paperless services keep their API credentials server-side in root/atlas-only `.env` files.
+
+## Windows VM & RDP
+
+The `atlas-windows` guest is a QEMU/KVM Windows 11 VM (UEFI via OVMF, virtual TPM via `swtpm`) installed from a Tiny11 ISO with `virtio-win-0.1.302` drivers.
+
+| Item        | Value                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------- |
+| State       | Shut off; not set to autostart                                                        |
+| Disk image  | `/srv/vms/images/atlas-windows.qcow2` (~80 GiB, owned by `libvirt-qemu`, mode `0600`) |
+| Network     | libvirt default NAT `192.168.122.0/24`; guest expected at `192.168.122.182`           |
+| Definitions | Live XML in `/etc/libvirt/qemu/atlas-windows.xml`; copies in `/srv/vms/`              |
+
+<Figure
+  src={dashboardAtlasWindows}
+  alt="Atlas Windows widget showing Tiny11 Pro on KVM, Windows is off, 4 vCPUs and 8 GiB RAM, 15.9 of 80 GiB disk used, and a Start Windows button."
+  caption="While shut off: Tiny11 Pro on KVM, sitting at 15.9 / 80 GiB, with a Start Windows button."
+  size="md"
+/>
+
+Start it via the `atlas-vm-control` API (`POST /vm/start` with bearer token), Cockpit's Machines page, or `virsh start atlas-windows` as root. Once it's running, RDP to `192.168.1.235:3389`: the `atlas-rdp-nat` rules DNAT that traffic to the guest and allow forwarding through libvirt's firewall. Shutdown and restart ask the Windows guest agent for a clean stop; `force-off` destroys it immediately. Metrics are exposed at `:8771/vm`.
+
+<Figure
+  src={dashboardAtlasWindowsRunning}
+  alt="Atlas Windows widget showing Running status, CPU at 5.5% across 4 vCPUs, RAM at 1.78 GiB of 7.93 GiB, 15.02 of 80 GiB disk used, and Shutdown, Restart, and Force off controls."
+  caption="While running: live CPU and RAM, disk usage, and Shutdown / Restart / Force off controls."
+  size="md"
+/>
+
+## File sharing & discovery
+
+- **Samba** runs as a standalone server (workgroup `WORKGROUP`, NetBIOS disabled) on TCP 139/445. `/etc/samba/smb.conf` only has global settings plus `include = registry`; actual shares live in Samba's registry database (`/var/lib/samba/registry.tdb`), managed via `net conf` or GUI tools. Listing them needs root (`testparm -s` or `net conf list`).
+- **wsdd2** advertises the host for Windows WS-Discovery (port 3702), making `atlas-home` appear in Explorer's Network view.
+- **Avahi** publishes `atlas-home.local` via mDNS and SSDP so other devices don't need to remember the IP.
+
+## Gaps
+
+1. **No backup jobs.** `/srv/backups` is empty and there is no cron or systemd backup timer.
+2. **Compose files are not on disk.** Re-creating containers currently depends on Portainer or reconstructing definitions from `docker inspect`.
+3. **Single point of failure for app data.** `/srv` is one 256 GB NVMe with no RAID.
+4. **Root-only areas exist.** Samba's share registry, `/srv/pelican`, netplan, Wings config, and `.env` secrets require `sudo` to inspect.
