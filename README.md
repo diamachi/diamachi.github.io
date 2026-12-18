@@ -206,23 +206,7 @@ npm run format        # format all files
 npm run format:check  # CI-safe check (no writes)
 ```
 
-## Publishing (manual)
-
-Pushing to `main` does **not** update the live site automatically. You can push freely and publish only when you're ready:
-
-1. Open the repo on GitHub → **Actions** → **Deploy to GitHub Pages** → **Run workflow** → select `main`.
-2. Or from the terminal: `gh workflow run deploy.yml`.
-
-The workflow builds in GitHub's cloud runner (`format:check`, `astro check`, `npm run build`, `npm run check:links`) and deploys `dist/` — you never need to build locally. `npm run dev` is only a local preview at `http://localhost:4321` and never changes the public site.
-
-To re-enable auto-deploy on push later, add this back to `.github/workflows/deploy.yml`:
-
-```yaml
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-```
+Pull requests / pushes run `format:check`, `astro check`, `npm run build`, and `npm run check:links` via `.github/workflows/deploy.yml`.
 
 ---
 
