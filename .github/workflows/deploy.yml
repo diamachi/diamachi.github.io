@@ -1,8 +1,9 @@
 name: Deploy to GitHub Pages
 
+# Manual deploys only: push to main does not update the live site.
+# Trigger from GitHub → Actions → "Deploy to GitHub Pages" → Run workflow,
+# or run: gh workflow run deploy.yml
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
