@@ -12,7 +12,7 @@ const PROJECTS_DIR = path.join(CONTENT_ROOT, 'projects');
 const FINDINGS_DIR = path.join(CONTENT_ROOT, 'findings');
 const PROJECT_ASSETS_DIR = path.join(process.cwd(), 'src', 'assets', 'projects');
 const COVER_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.avif'];
-const EDITOR_APPS = ['Visual Studio Code', 'Cursor', 'Zed', 'Windsurf'];
+const EDITOR_APPS = ['Visual Studio Code', 'VSCodium', 'Cursor', 'Zed', 'Windsurf'];
 
 /* -------------------------------------------------------------------------- */
 /* Small helpers                                                              */
@@ -110,7 +110,7 @@ function openInEditor(filePath, flags) {
 
   const editor = findInstalledEditor();
   if (!editor) {
-    console.log('Tip: install VS Code or Cursor to have new files open automatically next time.');
+    console.log('Tip: install VS Code, VSCodium, or Cursor to have new files open automatically.');
     return;
   }
 

@@ -17,20 +17,19 @@ npm run check:links   # verify internal links in dist/
 
 ## Recommended Editor
 
-Use **VS Code** (free) or **Cursor** (VS Code fork with built-in AI — same extensions and config work in both).
+**VSCodium**, **VS Code**, or **Cursor** all work with the same `.vscode/` configuration.
 
 This repo ships a `.vscode/` setup so everything works immediately:
 
-1. Install [VS Code](https://code.visualstudio.com/) or [Cursor](https://cursor.com/).
-2. `File → Open Folder…` → select this repository.
-3. Accept the recommended extensions:
-   - **Astro** — syntax highlighting, IntelliSense, diagnostics
-   - **Prettier** — format on save (config in `.prettierrc.json`)
-   - **Tailwind CSS IntelliSense** — class autocomplete
-   - **MDX** — MDX support
-4. Use **Terminal → Run Task…** for one-click tasks: **New blog post**, **New project**, **Dev server**, **Build site**.
+1. Open this folder in your editor (from a terminal: `codium .`).
+2. Accept the recommended extensions (all four are available on Open VSX, which VSCodium uses):
+   - **Astro** (`astro-build.astro-vscode`) — syntax highlighting, IntelliSense, diagnostics
+   - **Prettier** (`esbenp.prettier-vscode`) — format on save (config in `.prettierrc.json`)
+   - **Tailwind CSS IntelliSense** (`bradlc.vscode-tailwindcss`) — class autocomplete
+   - **MDX** (`unifiedjs.vscode-mdx`) — MDX support
+3. Use **Terminal → Run Task…** for one-click tasks: **New blog post**, **New project**, **Dev server**, **Build site**.
 
-When you create a post or project from the terminal, the generated file opens automatically in VS Code/Cursor/Zed if installed (`--no-open` to disable).
+When you create a post or project from the terminal, the generated file opens automatically in VSCodium/VS Code/Cursor/Zed if installed (`--no-open` to disable).
 
 ---
 
