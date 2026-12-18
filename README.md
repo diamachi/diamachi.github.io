@@ -172,7 +172,7 @@ Import them in the MDX file and render through the shared `Figure` component (re
 
 ```mdx
 import Figure from '@/components/ui/Figure.astro';
-import overview from '@/assets/findings/how-i-setup-my-home-lab/overview.png';
+import overview from '@/assets/findings/homelab-setup/overview.png';
 
 <Figure
   src={overview}
