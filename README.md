@@ -15,6 +15,25 @@ npm run check:links   # verify internal links in dist/
 
 ---
 
+## Recommended Editor
+
+Use **VS Code** (free) or **Cursor** (VS Code fork with built-in AI — same extensions and config work in both).
+
+This repo ships a `.vscode/` setup so everything works immediately:
+
+1. Install [VS Code](https://code.visualstudio.com/) or [Cursor](https://cursor.com/).
+2. `File → Open Folder…` → select this repository.
+3. Accept the recommended extensions:
+   - **Astro** — syntax highlighting, IntelliSense, diagnostics
+   - **Prettier** — format on save (config in `.prettierrc.json`)
+   - **Tailwind CSS IntelliSense** — class autocomplete
+   - **MDX** — MDX support
+4. Use **Terminal → Run Task…** for one-click tasks: **New blog post**, **New project**, **Dev server**, **Build site**.
+
+When you create a post or project from the terminal, the generated file opens automatically in VS Code/Cursor/Zed if installed (`--no-open` to disable).
+
+---
+
 ## TL;DR — Adding & Editing Content
 
 | I want to…                                          | Do this                                                                         |
@@ -113,11 +132,18 @@ Describe what the project does.
 
 ## Adding & Editing a Finding (Blog Post)
 
+Fastest path:
+
 ```bash
-npm run new:blog
+npm run new:blog -- "My Post Title"
 ```
 
-The CLI asks only for **title**, **short summary**, and **tags**. Edit the generated `src/content/findings/<slug>.mdx` → `/findings/<slug>/` to write the post.
+Answer **summary** and **tags** (press Enter to accept defaults). The generated `src/content/findings/my-post-title.mdx` opens in your editor automatically. Write your post below the frontmatter, run `npm run dev`, and preview at `http://localhost:4321/findings/my-post-title/`.
+
+Or just run `npm run new:blog` and it will ask for **title**, **short summary**, and **tags**.
+
+- Edit the generated `src/content/findings/<slug>.mdx` → `/findings/<slug>/` to write the post.
+- To make a post a draft, set `draft: true` in frontmatter (or pass `--draft`). Drafts show in `npm run dev` but are excluded from production builds.
 
 Or with flags:
 
@@ -128,7 +154,6 @@ npm run new:blog -- \
   --tags "linux,notes"
 ```
 
-- Set `draft: true` (or pass `--draft`) while writing. Drafts appear in `npm run dev` and are excluded from production builds.
 - Tags automatically generate `/findings/tags/<tag>/` pages.
 - Headings (`##` / `###`) get anchor links, a sticky desktop table of contents, a mobile collapsible TOC, reading time, reading progress, and copy buttons on code blocks.
 - Search on `/findings/` is powered by Pagefind at build time.

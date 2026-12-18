@@ -1,5 +1,8 @@
 #!/usr/bin/env node
+import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { access, mkdir, readdir, writeFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import path from 'node:path';
 import { stdin as input, stdout as output } from 'node:process';
 import { createInterface } from 'node:readline/promises';
@@ -9,6 +12,7 @@ const PROJECTS_DIR = path.join(CONTENT_ROOT, 'projects');
 const FINDINGS_DIR = path.join(CONTENT_ROOT, 'findings');
 const PROJECT_ASSETS_DIR = path.join(process.cwd(), 'src', 'assets', 'projects');
 const COVER_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.avif'];
+const EDITOR_APPS = ['Visual Studio Code', 'Cursor', 'Zed', 'Windsurf'];
 
 /* -------------------------------------------------------------------------- */
 /* Small helpers                                                              */
@@ -91,6 +95,32 @@ async function askIfMissing(rl, currentValue, label, fallback = '') {
   const suffix = fallback ? ` [${fallback}]` : '';
   const answer = (await rl.question(`${label}${suffix}: `)).trim();
   return answer || fallback;
+}
+
+function findInstalledEditor() {
+  const appDirs = ['/Applications', path.join(homedir(), 'Applications')];
+  for (const app of EDITOR_APPS) {
+    if (appDirs.some((dir) => existsSync(path.join(dir, `${app}.app`)))) return app;
+  }
+  return null;
+}
+
+function openInEditor(filePath, flags) {
+  if (flags['no-open'] === 'true') return;
+
+  const editor = findInstalledEditor();
+  if (!editor) {
+    console.log('Tip: install VS Code or Cursor to have new files open automatically next time.');
+    return;
+  }
+
+  const child = spawn('open', ['-a', editor, path.resolve(filePath)], {
+    stdio: 'ignore',
+    detached: true,
+  });
+  child.on('error', () => {});
+  child.unref();
+  console.log(`Opened in ${editor}.`);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -220,6 +250,7 @@ async function createFinding({ flags, title, rl, today }) {
   await writeFile(filePath, content, 'utf8');
   console.log(`Created ${path.relative(process.cwd(), filePath)}`);
   console.log('Edit that file to write the post. Run `npm run dev` to preview it.');
+  openInEditor(filePath, flags);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -280,6 +311,7 @@ async function createProject({ flags, title, rl, today }) {
   }
   console.log('Edit that file for both the project card and the project page.');
   console.log('Run `npm run dev` to preview it.');
+  openInEditor(filePath, flags);
 }
 
 /* -------------------------------------------------------------------------- */
