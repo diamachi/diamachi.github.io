@@ -1,0 +1,131 @@
+<button
+  id="theme-toggle"
+  type="button"
+  aria-label="Switch to light theme"
+  title="Switch theme"
+  class="theme-toggle inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-control)] text-[var(--text-muted)] transition-colors duration-150 hover:border-[var(--border-accent)] hover:text-[var(--text-primary)]"
+>
+  <svg
+    class="icon-sun h-4 w-4"
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2"></path>
+    <path d="M12 20v2"></path>
+    <path d="m4.93 4.93 1.41 1.41"></path>
+    <path d="m17.66 17.66 1.41 1.41"></path>
+    <path d="M2 12h2"></path>
+    <path d="M20 12h2"></path>
+    <path d="m6.34 17.66-1.41 1.41"></path>
+    <path d="m19.07 4.93-1.41 1.41"></path>
+  </svg>
+  <svg
+    class="icon-moon h-4 w-4"
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+  </svg>
+</button>
+
+<style>
+  :global(html[data-theme='light']) .icon-sun,
+  :global(html[data-theme='dark']) .icon-moon {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-toggle svg {
+      transition: transform 220ms var(--ease-snappy);
+    }
+
+    .theme-toggle:hover svg {
+      transform: rotate(14deg);
+    }
+  }
+</style>
+
+<script>
+  let cleanup: (() => void) | undefined;
+
+  function applyTheme(theme: 'light' | 'dark'): void {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {
+      // Ignore storage errors (private mode etc.)
+    }
+
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) meta.content = theme === 'light' ? '#EAE3F4' : '#17142E';
+
+    const button = document.getElementById('theme-toggle');
+    if (button) {
+      const nextLabel = theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme';
+      button.setAttribute('aria-label', nextLabel);
+      button.setAttribute('title', nextLabel);
+    }
+  }
+
+  function applyStoredTheme(): void {
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem('theme');
+    } catch {
+      // Ignore storage errors (private mode etc.)
+    }
+    const theme =
+      stored === 'light' || stored === 'dark'
+        ? stored
+        : window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+          ? 'light'
+          : 'dark';
+    applyTheme(theme);
+  }
+
+  function initThemeToggle(): void {
+    // ClientRouter swaps in a fresh <html> without data-theme on navigation,
+    // so re-apply the stored preference after every page load.
+    applyStoredTheme();
+
+    const button = document.getElementById('theme-toggle');
+    if (!button) return;
+
+    const controller = new AbortController();
+    button.addEventListener(
+      'click',
+      () => {
+        const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (!prefersReducedMotion && 'startViewTransition' in document) {
+          document.startViewTransition(() => applyTheme(next));
+        } else {
+          applyTheme(next);
+        }
+      },
+      { signal: controller.signal },
+    );
+
+    cleanup = () => controller.abort();
+  }
+
+  document.addEventListener('astro:page-load', initThemeToggle);
+  document.addEventListener('astro:before-swap', () => {
+    cleanup?.();
+    cleanup = undefined;
+  });
+</script>

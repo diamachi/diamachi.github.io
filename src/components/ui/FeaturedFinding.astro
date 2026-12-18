@@ -1,0 +1,76 @@
+---
+import { Image } from 'astro:assets';
+
+import TagBadge from '@/components/ui/TagBadge.astro';
+import type { FindingEntry } from '@/utils/content';
+import { formatDate } from '@/utils/formatDate';
+import { getReadingTime } from '@/utils/readingTime';
+import { tagHref, withBase } from '@/utils/url';
+
+interface Props {
+  finding: FindingEntry;
+  image?: ImageMetadata;
+}
+
+const { finding, image } = Astro.props;
+const { title, summary, publishedAt, tags } = finding.data;
+const href = withBase(`/findings/${finding.id}/`);
+---
+
+<article class="surface-card-interactive group relative overflow-hidden rounded-3xl">
+  {image && (
+    <div class="overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--media-bg)]">
+      <Image
+        src={image}
+        alt="Atlas Preview in Homarr — homelab dashboard showing host stats, game servers, Docker containers, and Windows VM controls."
+        widths={[640, 960, 1440]}
+        sizes="(min-width: 1024px) 960px, 100vw"
+        class="h-auto w-full object-cover"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  )}
+
+  <div class="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-10">
+    <div class="max-w-2xl space-y-3">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[var(--text-faint)]">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-accent)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[var(--accent)]">
+          <span class="h-1 w-1 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+          Latest finding
+        </span>
+        <time datetime={publishedAt.toISOString()}>{formatDate(publishedAt)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{getReadingTime(finding.body)}</span>
+      </div>
+
+      <h2 class="font-display text-3xl leading-[1.1] font-semibold tracking-[-0.02em] sm:text-4xl">
+        <a
+          href={href}
+          class="overlay-link transition-colors duration-150 group-hover:text-[var(--accent)]"
+        >
+          {title}
+        </a>
+      </h2>
+
+      <p class="text-base leading-relaxed text-[var(--text-muted)]">{summary}</p>
+
+      {tags.length > 0 && (
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          {tags.slice(0, 4).map((tag) => (
+            <span class="relative z-10">
+              <TagBadge label={tag} href={tagHref('findings', tag)} />
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <span
+      class="hidden shrink-0 items-center gap-2 font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 group-hover:text-[var(--accent)] lg:inline-flex"
+      aria-hidden="true"
+    >
+      Read the finding <span class="text-base">→</span>
+    </span>
+  </div>
+</article>

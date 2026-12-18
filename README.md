@@ -35,15 +35,15 @@ When you create a post or project from the terminal, the generated file opens au
 
 ## TL;DR — Adding & Editing Content
 
-| I want to…                                          | Do this                                                                         |
-| --------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Add a blog post                                     | `npm run new:blog` → edit `src/content/findings/<slug>.mdx`                     |
-| Add a project                                       | `npm run new:project` → edit `src/content/projects/<slug>.mdx`                  |
-| Edit a project card **or** its page                 | Edit frontmatter (card/header) or MDX body in `src/content/projects/<slug>.mdx` |
-| Edit a blog post                                    | Edit `src/content/findings/<slug>.mdx`                                          |
-| Change my name, intro, email, socials, games, stack | Edit `src/data/site.ts`                                                         |
-| Change a project icon/accent                        | Edit `src/data/projectThemes.ts` or drop an image (below)                       |
-| Use my own project image                            | Add `src/assets/projects/<slug>/cover.png` (auto-attached)                      |
+| I want to…                                   | Do this                                                                         |
+| -------------------------------------------- | ------------------------------------------------------------------------------- |
+| Add a blog post                              | `npm run new:blog` → edit `src/content/findings/<slug>.mdx`                     |
+| Add a project                                | `npm run new:project` → edit `src/content/projects/<slug>.mdx`                  |
+| Edit a project card **or** its page          | Edit frontmatter (card/header) or MDX body in `src/content/projects/<slug>.mdx` |
+| Edit a blog post                             | Edit `src/content/findings/<slug>.mdx`                                          |
+| Change my name, intro, email, socials, games | Edit `src/data/site.ts`                                                         |
+| Change a project icon/accent                 | Edit `src/data/projectThemes.ts` or drop an image (below)                       |
+| Use my own project image                     | Add `src/assets/projects/<slug>/cover.png` (auto-attached)                      |
 
 ---
 
@@ -216,8 +216,8 @@ Everything personal lives in **`src/data/site.ts`**:
 
 - `fullName`, `handle`, `role`, `location`, `intro`, `tagline`
 - `email`, `linkedin`, `github` (hero CTA, footer, About page)
-- `platforms` (hero chips) and `games` (About page)
-- `stack`, `nav`, `socials`
+- `platforms` (hero platform line) and `games` (About page)
+- `nav`, `socials`
 
 Update the homepage hero, About page, footer, meta description, and structured data from that one file.
 
@@ -253,11 +253,12 @@ RSS was intentionally removed for now; it can be re-added later as `src/pages/rs
 src/
 ├── assets/
 │   ├── findings/          # Finding images grouped in <finding-slug>/ folders
+│   ├── hero/              # Homepage hero artwork
 │   └── projects/          # Optional custom project images in <project-slug>/ folders
 ├── components/
 │   ├── layout/            # BaseHead, Navbar (mobile popover menu), Footer, ReadingProgress, PostSidebar, MobileToc
 │   ├── motion/            # Reveal.astro (progressive enhancement; visible without JS)
-│   └── ui/                # ProjectCard, ProjectCover, PostRow, Figure, BlogCarousel, RelatedFindings, SubPageList, TagBadge, Callout, CodeCopy
+│   └── ui/                # ProjectCard, ProjectCover, PostRow, FeaturedFinding, Figure, RelatedFindings, SubPageList, TagBadge, Callout, CodeCopy
 ├── content/
 │   ├── projects/          # Project MDX files (frontmatter = card, body = page)
 │   └── findings/          # Blog / notes MDX files
@@ -267,7 +268,7 @@ src/
 ├── layouts/               # BaseLayout, PostLayout, ProjectLayout
 ├── pages/                 # Routes: /, /projects/, /findings/, /about/, tag archives, 404
 ├── plugins/               # rehypeHeadingLinks (adds # anchors to headings)
-├── scripts/               # Client behavior: blogCarousel, findingsSearch, tocHighlight
+├── scripts/               # Client behavior: findingsSearch, tocHighlight
 ├── styles/global.css      # Theme tokens, component classes, prose styles
 └── utils/                 # content queries, url helpers, project image resolver, reading time, dates
 ```

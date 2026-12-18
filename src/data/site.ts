@@ -14,7 +14,6 @@ export const SITE = {
   tagline: 'Consultant in Bangalore building lightweight, local-first apps with minimal bloat.',
   location: 'Bangalore, India',
   role: 'Consultant',
-  availability: 'Open to consulting and collaboration',
   email: 'peeyush.work.14@gmail.com',
   linkedin: 'https://www.linkedin.com/in/peeyush-yadav/',
   github: 'https://github.com/diamachi',
@@ -33,10 +32,4 @@ export const SITE = {
     { label: 'Email', href: 'mailto:peeyush.work.14@gmail.com', external: false },
   ] satisfies SocialLink[],
   games: ['Valorant', 'Satisfactory', 'Battlefield 6', 'Assetto Corsa', 'Forza Horizon 6'],
-  stack: [
-    { area: 'Platforms', items: ['Linux', 'Windows', 'macOS', 'Android', 'iOS'] },
-    { area: 'Languages', items: ['TypeScript', 'Rust', 'Kotlin', 'Go'] },
-    { area: 'Apps & UI', items: ['React', 'Astro', 'Tauri', 'Capacitor'] },
-    { area: 'Focus Areas', items: ['Local-First', 'USB HID', 'Android IR/TV', 'Hardware Tools'] },
-  ],
 } as const;

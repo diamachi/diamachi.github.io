@@ -5,6 +5,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 import rehypeHeadingLinks from './src/plugins/rehypeHeadingLinks.mjs';
+import rehypeTableWrapper from './src/plugins/rehypeTableWrapper.mjs';
 
 const site = process.env.SITE_URL || 'https://diamachi.github.io';
 const base = process.env.BASE_PATH || '/';
@@ -23,7 +24,7 @@ export default defineConfig({
   },
   markdown: {
     processor: unified({
-      rehypePlugins: [rehypeHeadingLinks],
+      rehypePlugins: [rehypeHeadingLinks, rehypeTableWrapper],
     }),
     shikiConfig: {
       theme: 'github-dark-default',

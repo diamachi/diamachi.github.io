@@ -54,7 +54,7 @@ const href = withBase(`/findings/${finding.id}/`);
       {subPages.map((page) => (
         <a
           href={withBase(`/findings/${page.id}/`)}
-          class="rounded-md border border-[var(--border-subtle)] bg-white/[0.03] px-2 py-0.5 font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 hover:border-[var(--border-accent)] hover:text-[var(--accent)]"
+          class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-control)] px-2 py-0.5 font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 hover:border-[var(--border-accent)] hover:text-[var(--accent)]"
         >
           {page.data.title}
         </a>

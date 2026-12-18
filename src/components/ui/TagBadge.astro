@@ -8,7 +8,7 @@ interface Props {
 const { label, href, size = 'sm' } = Astro.props;
 
 const baseClasses =
-  'inline-flex items-center rounded-md border border-[var(--border-subtle)] bg-white/[0.02] font-mono text-[var(--text-muted)] transition-colors duration-150';
+  'inline-flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-chip)] font-mono text-[var(--text-muted)] transition-colors duration-150';
 const sizeClasses = size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-xs';
 ---
 

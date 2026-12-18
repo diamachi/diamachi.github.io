@@ -4,8 +4,8 @@
   "description": "Projects and findings by Peeyush Yadav.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0B0C0E",
-  "theme_color": "#0B0C0E",
+  "background_color": "#17142E",
+  "theme_color": "#17142E",
   "icons": [
     {
       "src": "/icon-192.png",

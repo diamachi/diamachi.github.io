@@ -9,24 +9,24 @@ const { type = 'note', title } = Astro.props;
 const styles = {
   note: {
     border:
-      'border-l-2 border-[var(--accent)] border-y border-r border-y-white/[0.08] border-r-white/[0.08]',
-    bg: 'bg-white/[0.025]',
+      'border-l-2 border-[var(--accent)] border-y border-r border-y-[var(--border-subtle)] border-r-[var(--border-subtle)]',
+    bg: 'bg-[var(--bg-chip)]',
     label: title ?? 'Note',
     accent: 'text-[var(--accent)]',
   },
   tip: {
     border:
-      'border-l-2 border-emerald-400/80 border-y border-r border-y-white/[0.08] border-r-white/[0.08]',
-    bg: 'bg-emerald-500/[0.04]',
+      'border-l-2 border-[var(--callout-tip)] border-y border-r border-y-[var(--border-subtle)] border-r-[var(--border-subtle)]',
+    bg: 'bg-[var(--callout-tip-bg)]',
     label: title ?? 'Tip',
-    accent: 'text-emerald-300',
+    accent: 'text-[var(--callout-tip)]',
   },
   warning: {
     border:
-      'border-l-2 border-rose-400/80 border-y border-r border-y-white/[0.08] border-r-white/[0.08]',
-    bg: 'bg-rose-500/[0.04]',
+      'border-l-2 border-[var(--callout-warning)] border-y border-r border-y-[var(--border-subtle)] border-r-[var(--border-subtle)]',
+    bg: 'bg-[var(--callout-warning-bg)]',
     label: title ?? 'Warning',
-    accent: 'text-rose-300',
+    accent: 'text-[var(--callout-warning)]',
   },
 }[type];
 ---
@@ -35,7 +35,7 @@ const styles = {
   <p class={`mb-1.5 font-mono text-xs font-medium uppercase tracking-wider ${styles.accent}`}>
     {styles.label}
   </p>
-  <div class="text-sm leading-relaxed text-zinc-300 [&>p]:m-0">
+  <div class="text-sm leading-relaxed text-[var(--text-body)] [&>p]:m-0">
     <slot />
   </div>
 </aside>

@@ -87,9 +87,25 @@ const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003c
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="generator" content={Astro.generator} />
-<meta name="theme-color" content="#0B0C0E" />
+<meta name="theme-color" content="#17142E" />
 <script is:inline>
-  document.documentElement.classList.add('js');
+  (function () {
+    var root = document.documentElement;
+    var stored = null;
+    try {
+      stored = localStorage.getItem('theme');
+    } catch (error) {}
+    var theme =
+      stored === 'light' || stored === 'dark'
+        ? stored
+        : window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+          ? 'light'
+          : 'dark';
+    root.dataset.theme = theme;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#EAE3F4' : '#17142E');
+    root.classList.add('js');
+  })();
 </script>
 
 <title>{title}</title>

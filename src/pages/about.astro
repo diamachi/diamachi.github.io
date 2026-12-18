@@ -1,6 +1,5 @@
 ---
 import Reveal from '@/components/motion/Reveal.astro';
-import TagBadge from '@/components/ui/TagBadge.astro';
 import { SITE } from '@/data/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { withBase } from '@/utils/url';
@@ -8,7 +7,7 @@ import { withBase } from '@/utils/url';
 
 <BaseLayout
   title={`About — ${SITE.fullName}`}
-  description={`About ${SITE.fullName} (${SITE.handle}): platforms, stack, projects, and technical focus.`}
+  description={`About ${SITE.fullName} (${SITE.handle}): platforms, projects, and technical focus.`}
 >
   <div class="space-y-14">
     <header class="max-w-2xl space-y-4">
@@ -33,31 +32,6 @@ import { withBase } from '@/utils/url';
     </header>
 
     <Reveal delay={60}>
-      <section aria-labelledby="stack-heading" class="space-y-5">
-        <h2
-          id="stack-heading"
-          class="text-xl font-semibold tracking-tight text-[var(--text-primary)]"
-        >
-          Stack &amp; Focus
-        </h2>
-        <div class="grid gap-4 sm:grid-cols-2">
-          {SITE.stack.map((group) => (
-            <div class="surface-card rounded-xl p-5">
-              <h3 class="mb-3 font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
-                {group.area}
-              </h3>
-              <div class="flex flex-wrap gap-2">
-                {group.items.map((item) => (
-                  <TagBadge label={item.toLowerCase()} size="md" />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-    </Reveal>
-
-    <Reveal delay={120}>
       <section aria-labelledby="principles-heading" class="space-y-5">
         <h2
           id="principles-heading"
@@ -99,7 +73,7 @@ import { withBase } from '@/utils/url';
       </section>
     </Reveal>
 
-    <Reveal delay={160}>
+    <Reveal delay={100}>
       <section aria-labelledby="off-clock-heading" class="space-y-5">
         <h2
           id="off-clock-heading"
@@ -125,7 +99,7 @@ import { withBase } from '@/utils/url';
       </section>
     </Reveal>
 
-    <Reveal delay={200}>
+    <Reveal delay={140}>
       <section id="elsewhere" aria-labelledby="connect-heading" class="scroll-mt-24 space-y-4">
         <h2
           id="connect-heading"

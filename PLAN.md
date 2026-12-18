@@ -60,7 +60,7 @@ src/
 │   ├── findings/
 │   │   ├── index.astro  # Searchable & tag-filterable blog
 │   │   └── [slug].astro # Article with sticky TOC & copyable code blocks
-│   ├── about.astro      # Bio, stack, games, links
+│   ├── about.astro      # Bio, principles, games, links
 │   └── tags/            # Static tag archive pages for projects & findings
 └── styles/
     └── global.css       # Theme tokens, typography, reduced-motion rules

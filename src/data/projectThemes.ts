@@ -34,25 +34,27 @@ export interface ProjectTheme {
   iconMarkup: string;
 }
 
+// Palette from the pixel-art astronaut desk (amber visor, rose window, violet
+// screens) — BruFin keeps its own mint brand color.
 const PROJECT_THEMES: Record<string, { accent: string; icon: ProjectIconName }> = {
   brufin: { accent: '#5EEAD4', icon: 'wallet' },
-  'aula-studio': { accent: '#F59E0B', icon: 'keyboard' },
-  'open-rapoo': { accent: '#7DD3FC', icon: 'mouse' },
-  'ired-remote': { accent: '#FB7185', icon: 'tv' },
+  'aula-studio': { accent: '#F5A94B', icon: 'keyboard' },
+  'open-rapoo': { accent: '#F26D84', icon: 'mouse' },
+  'ired-remote': { accent: '#A78BFA', icon: 'tv' },
 };
 
-const FALLBACK_THEME = { accent: '#E5A95D', icon: 'box' as const };
+const FALLBACK_THEME = { accent: '#F5A94B', icon: 'box' as const };
 
 function themeFromTags(tags: string[]): { accent: string; icon: ProjectIconName } {
   const normalized = tags.map((tag) => tag.toLowerCase());
   const has = (pattern: RegExp) => normalized.some((tag) => pattern.test(tag));
 
-  if (has(/android|ios|kotlin|mobile|compose/)) return { accent: '#FB7185', icon: 'smartphone' };
-  if (has(/rust|tauri|desktop/)) return { accent: '#F59E0B', icon: 'monitor' };
-  if (has(/hardware|hid|iot|usb/)) return { accent: '#7DD3FC', icon: 'cpu' };
-  if (has(/web|typescript|react|astro|local-first/)) return { accent: '#5EEAD4', icon: 'layers' };
-  if (has(/cli|tool/)) return { accent: '#C4B5FD', icon: 'terminal' };
-  if (has(/game/)) return { accent: '#F472B6', icon: 'gamepad' };
+  if (has(/android|ios|kotlin|mobile|compose/)) return { accent: '#A78BFA', icon: 'smartphone' };
+  if (has(/rust|tauri|desktop/)) return { accent: '#F5A94B', icon: 'monitor' };
+  if (has(/hardware|hid|iot|usb/)) return { accent: '#F26D84', icon: 'cpu' };
+  if (has(/web|typescript|react|astro|local-first/)) return { accent: '#B79CED', icon: 'layers' };
+  if (has(/cli|tool/)) return { accent: '#F26D84', icon: 'terminal' };
+  if (has(/game/)) return { accent: '#F26D84', icon: 'gamepad' };
   return FALLBACK_THEME;
 }
 
