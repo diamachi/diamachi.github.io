@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 
 import astronautDesk from '@/assets/hero/astronaut-desk.webp';
-import featureImage from '@/assets/findings/homelab-setup/feature.png';
+import architectureImage from '@/assets/findings/homelab-setup/architecture.webp';
 import Reveal from '@/components/motion/Reveal.astro';
 import FeaturedFinding from '@/components/ui/FeaturedFinding.astro';
 import ProjectCard from '@/components/ui/ProjectCard.astro';
@@ -93,7 +93,8 @@ const moreFindings = currentFindings.slice(1, 4);
         <section aria-label="Latest finding" class="space-y-4">
           <FeaturedFinding
             finding={featuredFinding}
-            image={featuredFinding.id === 'homelab-setup' ? featureImage : undefined}
+            image={featuredFinding.id === 'homelab-setup' ? architectureImage : undefined}
+            imageAlt="Atlas-home homelab architecture diagram showing the OpenWrt router, Docker containers, native services, storage, and metrics layer."
           />
 
           {moreFindings.length > 0 && (

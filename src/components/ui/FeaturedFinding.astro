@@ -10,9 +10,10 @@ import { tagHref, withBase } from '@/utils/url';
 interface Props {
   finding: FindingEntry;
   image?: ImageMetadata;
+  imageAlt?: string;
 }
 
-const { finding, image } = Astro.props;
+const { finding, image, imageAlt = finding.data.title } = Astro.props;
 const { title, summary, publishedAt, tags } = finding.data;
 const href = withBase(`/findings/${finding.id}/`);
 ---
@@ -22,7 +23,7 @@ const href = withBase(`/findings/${finding.id}/`);
     <div class="overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--media-bg)]">
       <Image
         src={image}
-        alt="Atlas Preview in Homarr — homelab dashboard showing host stats, game servers, Docker containers, and Windows VM controls."
+        alt={imageAlt}
         widths={[640, 960, 1440]}
         sizes="(min-width: 1024px) 960px, 100vw"
         class="h-auto w-full object-cover"

@@ -9,6 +9,7 @@ draft: false
 import Callout from '@/components/ui/Callout.astro';
 import Figure from '@/components/ui/Figure.astro';
 
+import architectureDiagram from '@/assets/findings/homelab-setup/architecture.webp';
 import dashboardAdguard from '@/assets/findings/homelab-setup/adguard.png';
 import dashboardApps from '@/assets/findings/homelab-setup/apps.png';
 import dashboardAtlasWindows from '@/assets/findings/homelab-setup/atlas-windows.png';
@@ -26,6 +27,12 @@ It is not exposed to the public internet. There is no active host firewall, so e
   src={dashboardOverview}
   alt="Homarr dashboard overview showing CPU, memory, power, temperature, uptime, and storage usage for atlas-home."
   caption="Atlas Preview in Homarr — host health, storage usage, and Bengaluru weather at a glance."
+/>
+
+<Figure
+  src={architectureDiagram}
+  alt="Atlas-home homelab architecture diagram: Internet and ISP gateway feed the OpenWrt router with AdGuard Home, dnsmasq, Tailscale subnet routing, and Wi-Fi. The host runs Docker containers (Homarr, Portainer, Home Assistant, Paperless-ngx, Grimmory, Motrix, BruFin, Pelican Panel), libvirt/KVM with atlas-windows, native systemd daemons (Wings, Samba, Cockpit, wsdd2, Avahi), four storage drives, and nine atlas-* metrics services feeding Homarr."
+  caption="How it all fits together — ISP gateway, OpenWrt router, atlas-home host, Docker runtime, native services, storage, and the metrics layer."
 />
 
 ## What it's used for
