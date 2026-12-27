@@ -14,7 +14,7 @@ interface Props {
 const { headings, parent, siblings, currentId } = Astro.props;
 ---
 
-<div class="sticky top-24 space-y-8">
+<div class="sticky top-24 max-h-[calc(100dvh-7rem)] space-y-8 overflow-y-auto p-1">
   {siblings.length > 0 && (
     <nav aria-label="Section pages" class="space-y-3 border-l border-[var(--border-subtle)] pl-4">
       <p class="font-mono text-xs uppercase tracking-wider text-[var(--text-faint)]">
@@ -25,7 +25,7 @@ const { headings, parent, siblings, currentId } = Astro.props;
           <li>
             <a
               href={withBase(`/findings/${parent.id}/`)}
-              class="block text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+              class="block text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             >
               Overview
             </a>
@@ -36,7 +36,7 @@ const { headings, parent, siblings, currentId } = Astro.props;
             <a
               href={withBase(`/findings/${item.id}/`)}
               aria-current={item.id === currentId ? 'page' : undefined}
-              class={`block transition-colors duration-150 ${
+              class={`block ${
                 item.id === currentId
                   ? 'font-medium text-[var(--accent)]'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -64,7 +64,7 @@ const { headings, parent, siblings, currentId } = Astro.props;
             <a
               href={`#${heading.slug}`}
               data-toc-link={heading.slug}
-              class="block text-xs leading-snug text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+              class="block text-sm leading-snug text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             >
               {heading.text}
             </a>

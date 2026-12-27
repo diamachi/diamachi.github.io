@@ -1,4 +1,5 @@
 ---
+import CollectionHeader from '@/components/ui/CollectionHeader.astro';
 import PostRow from '@/components/ui/PostRow.astro';
 import TagBadge from '@/components/ui/TagBadge.astro';
 import { SITE } from '@/data/site';
@@ -23,15 +24,10 @@ const hasFindings = findings.length > 0;
   description="Technical notes, engineering discoveries, and field logs from building lightweight, local-first software."
 >
   <div class="space-y-10">
-    <header class="space-y-3">
-      <p class="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">Findings</p>
-      <h1 class="text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-        Findings
-      </h1>
-      <p class="max-w-2xl text-base text-[var(--text-muted)]">
-        Notes, deep dives, and field logs from building lightweight, local-first software.
-      </p>
-    </header>
+    <CollectionHeader
+      title="Findings"
+      description="Notes, deep dives, and field logs from building lightweight, local-first software."
+    />
 
     {hasFindings ? (
       <>
@@ -43,12 +39,14 @@ const hasFindings = findings.length > 0;
             <input
               id="findings-search"
               type="search"
-              placeholder="Search findings (full-text via Pagefind)..."
+              aria-keyshortcuts="/"
+              aria-controls="search-results"
+              placeholder="Search findings…"
               autocomplete="off"
-              class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-control)] px-4 py-2.5 pr-20 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:border-[var(--border-accent)]"
+              class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-control)] px-4 py-2.5 pr-12 text-base text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:border-[var(--border-accent)]"
             />
             <span
-              class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded border border-[var(--border-subtle)] px-1.5 py-0.5 font-mono text-xs text-[var(--text-faint)]"
+              class="pointer-events-none absolute hidden sm:block top-1/2 right-3 -translate-y-1/2 rounded border border-[var(--border-subtle)] px-1.5 py-0.5 font-mono text-xs text-[var(--text-faint)]"
               aria-hidden="true"
             >
               /
@@ -66,9 +64,9 @@ const hasFindings = findings.length > 0;
 
         <div id="search-results" class="hidden space-y-3" aria-live="polite" />
 
-        <section aria-label="All findings" class="space-y-3">
+        <section aria-label="All findings" class="space-y-3" data-findings-list>
           <h2 class="sr-only">All findings</h2>
-          <div class="space-y-3" data-findings-list>
+          <div class="space-y-3">
             {findings.map((finding) => (
               <PostRow finding={finding} subPages={childMap.get(finding.id) ?? []} />
             ))}
@@ -77,6 +75,7 @@ const hasFindings = findings.length > 0;
 
         <p
           class="hidden py-8 text-center font-mono text-sm text-[var(--text-muted)]"
+          role="status"
           data-finding-empty
         >
           No findings match your search.
@@ -89,7 +88,7 @@ const hasFindings = findings.length > 0;
         </p>
         <a
           href={withBase('/projects/')}
-          class="inline-block font-mono text-xs text-[var(--accent)] transition-opacity duration-150 hover:opacity-80"
+          class="inline-block font-mono text-xs text-[var(--accent)] motion-safe:transition-opacity motion-safe:duration-150 hover:opacity-80"
         >
           Browse projects →
         </a>

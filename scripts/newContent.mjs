@@ -174,12 +174,17 @@ Describe what **${title}** does and why you built it.
 /* Findings                                                                   */
 /* -------------------------------------------------------------------------- */
 
+// Astro maps flat files and folder overviews to the same URL.
+function existingFinding(id) {
+  const base = path.join(FINDINGS_DIR, id);
+  return [base, path.join(base, 'index')]
+    .flatMap((name) => [name + '.mdx', name + '.md'])
+    .find((file) => existsSync(file));
+}
+
 async function ensureParentOverview({ parentPath, date, tags, draft }) {
+  if (existingFinding(parentPath)) return null;
   const indexFile = path.join(FINDINGS_DIR, parentPath, 'index.mdx');
-  const flatFile = path.join(FINDINGS_DIR, `${parentPath}.mdx`);
-  if ((await fileExists(indexFile)) || (await fileExists(flatFile))) {
-    return null;
-  }
 
   const folderName = parentPath.split('/').pop() || parentPath;
   const overviewTitle = toTitleCase(folderName);
@@ -201,6 +206,9 @@ async function createFinding({ flags, title, rl, today }) {
   if (!slug) throw new Error('Could not derive a valid slug from title.');
 
   const parentPath = flags.parent ? slugifyPath(flags.parent) : '';
+  if (slug === 'index' || parentPath === 'tags' || parentPath.startsWith('tags/')) {
+    throw new Error('Choose a different slug. This name is reserved for a collection route.');
+  }
   const isOverview = flags.overview === 'true';
 
   const relativeTarget = isOverview
@@ -208,8 +216,9 @@ async function createFinding({ flags, title, rl, today }) {
     : path.join(parentPath, `${slug}.mdx`);
   const filePath = path.join(FINDINGS_DIR, relativeTarget);
 
-  if (await fileExists(filePath)) {
-    throw new Error(`File already exists: ${path.relative(process.cwd(), filePath)}`);
+  const existing = existingFinding(path.join(parentPath, slug));
+  if (existing) {
+    throw new Error(`Finding already exists: ${path.relative(process.cwd(), existing)}`);
   }
 
   const summary = await askIfMissing(

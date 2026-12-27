@@ -1,10 +1,7 @@
 ---
-import { Image } from 'astro:assets';
-
-import astronautDesk from '@/assets/hero/astronaut-desk.webp';
-import architectureImage from '@/assets/findings/homelab-setup/architecture.webp';
 import Reveal from '@/components/motion/Reveal.astro';
 import FeaturedFinding from '@/components/ui/FeaturedFinding.astro';
+import HomeHero from '@/components/ui/HomeHero.astro';
 import ProjectCard from '@/components/ui/ProjectCard.astro';
 import { SITE } from '@/data/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -20,91 +17,19 @@ const moreFindings = currentFindings.slice(1, 4);
 ---
 
 <BaseLayout title={SITE.title} description={SITE.description}>
-  <div class="space-y-20 sm:space-y-24">
-    <section
-      aria-labelledby="hero-heading"
-      class="grid gap-10 pt-2 md:grid-cols-[1.06fr_0.94fr] md:items-center lg:gap-14"
-    >
-      <div class="max-w-2xl">
-        <h1
-          id="hero-heading"
-          class="font-display text-[2.65rem] leading-[1.04] font-semibold tracking-[-0.035em] text-[var(--text-primary)] sm:text-5xl lg:text-[4.1rem]"
-        >
-          Hey, I&apos;m <span class="text-[var(--accent)] italic">Peeyush Yadav.</span>
-        </h1>
-
-        <p class="mt-5 max-w-xl text-lg leading-relaxed text-[var(--text-muted)]">{SITE.intro}</p>
-
-        <ul class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[var(--text-faint)]">
-          {SITE.platforms.map((platform, index) => (
-            <li class="flex items-center gap-3">
-              {index > 0 && (
-                <span class="h-1 w-1 rounded-full bg-[var(--border-strong)]" aria-hidden="true" />
-              )}
-              <span>{platform}</span>
-            </li>
-          ))}
-        </ul>
-
-        <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <a href={withBase('/about/#elsewhere')} class="btn btn-accent group">
-            Get in touch
-            <span
-              class="transition-transform duration-150 group-hover:translate-x-0.5"
-              aria-hidden="true"
-            >
-              →
-            </span>
-          </a>
-          <a
-            href={withBase('/about/')}
-            class="text-sm font-medium text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors duration-150 hover:decoration-[var(--accent)]"
-          >
-            More about me
-          </a>
-          <a
-            href={SITE.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1 text-sm font-medium text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
-          >
-            GitHub ↗
-          </a>
-        </div>
-      </div>
-
-      <figure class="hero-scene">
-        <Image
-          src={astronautDesk}
-          alt="Pixel-art astronaut at a desk with glowing monitors, a guitar, and a city skyline at dusk through the window."
-          widths={[480, 640]}
-          sizes="(min-width: 768px) 460px, 100vw"
-          fetchpriority="high"
-          class="hero-art"
-        />
-        <figcaption class="mt-3 text-center font-mono text-[11px] text-[var(--text-faint)]">
-          after hours · lightweight · minimal bloat · local-first
-        </figcaption>
-      </figure>
-    </section>
+  <div class="space-y-14 sm:space-y-20">
+    <HomeHero />
 
     {featuredFinding && (
       <Reveal>
         <section aria-label="Latest finding" class="space-y-4">
-          <FeaturedFinding
-            finding={featuredFinding}
-            image={featuredFinding.id === 'homelab-setup' ? architectureImage : undefined}
-            imageAlt="Atlas-home homelab architecture diagram showing the OpenWrt router, Docker containers, native services, storage, and metrics layer."
-          />
+          <FeaturedFinding finding={featuredFinding} />
 
           {moreFindings.length > 0 && (
             <div class="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-[var(--text-muted)]">
               <span class="text-[var(--text-faint)]">More findings</span>
               {moreFindings.map((finding) => (
-                <a
-                  href={withBase(`/findings/${finding.id}/`)}
-                  class="transition-colors duration-150 hover:text-[var(--accent)]"
-                >
+                <a href={withBase(`/findings/${finding.id}/`)} class="hover:text-[var(--accent)]">
                   {finding.data.title} →
                 </a>
               ))}
@@ -130,16 +55,16 @@ const moreFindings = currentFindings.slice(1, 4);
                 href={SITE.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors duration-150 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+                class="text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
               >
-                github.com/diamachi
+                {SITE.githubLabel}
               </a>
               .
             </p>
           </div>
           <a
             href={withBase('/projects/')}
-            class="shrink-0 font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
+            class="shrink-0 font-mono text-xs text-[var(--text-muted)] hover:text-[var(--accent)]"
           >
             All projects →
           </a>
@@ -154,45 +79,3 @@ const moreFindings = currentFindings.slice(1, 4);
     </Reveal>
   </div>
 </BaseLayout>
-
-<style>
-  .hero-scene {
-    position: relative;
-    isolation: isolate;
-    margin: 0;
-  }
-
-  .hero-scene::before {
-    content: '';
-    position: absolute;
-    inset: 6% 2% -8% 2%;
-    z-index: -1;
-    border-radius: 9999px;
-    background:
-      radial-gradient(
-        ellipse at 32% 28%,
-        color-mix(in srgb, var(--accent) 30%, transparent),
-        transparent 65%
-      ),
-      radial-gradient(
-        ellipse at 78% 68%,
-        color-mix(in srgb, var(--accent-2) 32%, transparent),
-        transparent 65%
-      );
-    opacity: 0.65;
-    pointer-events: none;
-  }
-
-  .hero-art {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    border: 1px solid var(--border-subtle);
-    border-radius: 1.5rem;
-    background-color: var(--media-bg);
-    box-shadow: var(--shadow-card);
-    image-rendering: pixelated;
-  }
-</style>

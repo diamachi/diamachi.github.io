@@ -1,5 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 
+import { tagSlug } from '@/utils/url';
+
 export type ProjectEntry = CollectionEntry<'projects'>;
 export type FindingEntry = CollectionEntry<'findings'>;
 
@@ -86,34 +88,33 @@ export function getFindingHierarchy(
 }
 
 export function getUniqueTags(entries: Array<{ data: { tags: string[] } }>): string[] {
-  const tagSet = new Set<string>();
-  for (const entry of entries) {
-    for (const tag of entry.data.tags) {
-      tagSet.add(tag);
+  // One archive per URL, even when authors vary capitalization or spacing.
+  const labels = new Map<string, string>();
+  for (const { data } of entries) {
+    for (const tag of data.tags) {
+      const slug = tagSlug(tag);
+      if (!labels.has(slug)) labels.set(slug, tag);
     }
   }
-  return Array.from(tagSet).sort((a, b) => a.localeCompare(b));
+  return [...labels.values()].sort((a, b) => a.localeCompare(b));
 }
 
 export function getProjectsByTag(projects: ProjectEntry[], tag: string): ProjectEntry[] {
-  const target = tag.toLowerCase();
-  return projects.filter((project) =>
-    project.data.tags.some((projectTag) => projectTag.toLowerCase() === target),
-  );
+  const target = tagSlug(tag);
+  return projects.filter(({ data }) => data.tags.some((label) => tagSlug(label) === target));
 }
 
-/**
- * Top-level findings matching a tag, either directly or through one of their sub-pages.
- */
+/** Include the overview when a nested article matches the tag. */
 export function getFindingsByTag(allFindings: FindingEntry[], tag: string): FindingEntry[] {
-  const target = tag.toLowerCase();
-  const childMap = getChildFindingsMap(allFindings);
-  return getTopLevelFindings(allFindings).filter((finding) => {
-    const childTags = (childMap.get(finding.id) ?? []).flatMap((child) => child.data.tags);
-    return [...finding.data.tags, ...childTags].some(
-      (findingTag) => findingTag.toLowerCase() === target,
-    );
-  });
+  const target = tagSlug(tag);
+  const matches = new Set<string>();
+  for (const { id, data } of allFindings) {
+    if (!data.tags.some((label) => tagSlug(label) === target)) continue;
+    for (let key: string | null = id; key; key = getParentFindingId(key)) {
+      matches.add(key);
+    }
+  }
+  return getTopLevelFindings(allFindings).filter(({ id }) => matches.has(id));
 }
 
 /**

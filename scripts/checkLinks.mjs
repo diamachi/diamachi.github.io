@@ -6,6 +6,8 @@
 import { access, readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
+// GitHub Pages adds the base path to URLs, but Astro writes files directly to dist.
+const basePath = (process.env.BASE_PATH || '').replace(/\/+$/, '');
 const DIST_DIR = path.join(process.cwd(), 'dist');
 
 async function collectHtmlFiles(dir) {
@@ -41,8 +43,7 @@ function extractHrefs(html) {
   return hrefs;
 }
 
-function resolveDistPath(rawPath) {
-  const cleanPath = rawPath.split('#')[0].split('?')[0];
+function resolveDistPath(cleanPath) {
   if (!cleanPath || cleanPath === '/') return path.join(DIST_DIR, 'index.html');
   if (cleanPath.endsWith('/')) return path.join(DIST_DIR, cleanPath, 'index.html');
   return path.join(DIST_DIR, cleanPath);
@@ -59,13 +60,18 @@ for (const htmlFile of htmlFiles) {
     if (!href.startsWith('/') || href.startsWith('//')) continue;
 
     const cleanPath = href.split('#')[0].split('?')[0];
+    if (basePath && !cleanPath.startsWith(`${basePath}/`)) {
+      problems.add(`${page}: link outside base path -> ${href}`);
+      continue;
+    }
+
     const hasExtension = path.extname(cleanPath) !== '';
 
     if (cleanPath && !hasExtension && !cleanPath.endsWith('/')) {
       problems.add(`${page}: missing trailing slash -> ${href}`);
     }
 
-    if (!(await exists(resolveDistPath(href)))) {
+    if (!(await exists(resolveDistPath(cleanPath.slice(basePath.length))))) {
       problems.add(`${page}: broken internal link -> ${href}`);
     }
   }

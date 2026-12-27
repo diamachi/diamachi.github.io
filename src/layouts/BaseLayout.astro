@@ -1,41 +1,20 @@
 ---
+import type { ComponentProps } from 'astro/types';
+
 import BaseHead from '@/components/layout/BaseHead.astro';
 import Footer from '@/components/layout/Footer.astro';
 import Navbar from '@/components/layout/Navbar.astro';
 import '@/styles/global.css';
 
-interface Props {
-  title?: string;
-  description?: string;
-  image?: string;
-  imageAlt?: string;
-  type?: 'website' | 'article';
-  publishedAt?: Date;
-  updatedAt?: Date;
-  tags?: string[];
-  noindex?: boolean;
-  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
-}
+interface Props extends ComponentProps<typeof BaseHead> {}
 
-const { title, description, image, imageAlt, type, publishedAt, updatedAt, tags, noindex, jsonLd } =
-  Astro.props;
+const metadata = Astro.props;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <BaseHead
-      title={title}
-      description={description}
-      image={image}
-      imageAlt={imageAlt}
-      type={type}
-      publishedAt={publishedAt}
-      updatedAt={updatedAt}
-      tags={tags}
-      noindex={noindex}
-      jsonLd={jsonLd}
-    />
+    <BaseHead {...metadata} />
   </head>
   <body class="flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
     <a

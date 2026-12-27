@@ -23,14 +23,14 @@ const year = new Date().getUTCFullYear();
           href={item.href}
           target={item.external ? '_blank' : undefined}
           rel={item.external ? 'noopener noreferrer' : undefined}
-          class="font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
+          class="font-mono text-xs text-[var(--text-muted)] hover:text-[var(--accent)]"
         >
           {item.label}
         </a>
       ))}
       <a
         href={withBase('/projects/')}
-        class="font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
+        class="font-mono text-xs text-[var(--text-muted)] hover:text-[var(--accent)]"
       >
         Projects
       </a>

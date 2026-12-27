@@ -29,7 +29,7 @@ export function rehypeHeadingLinks() {
             className: ['heading-anchor'],
             ariaLabel: 'Link to this section',
           },
-          children: [{ type: 'text', value: '#' }],
+          children: [],
         });
       }
     }

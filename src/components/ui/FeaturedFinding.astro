@@ -9,30 +9,14 @@ import { tagHref, withBase } from '@/utils/url';
 
 interface Props {
   finding: FindingEntry;
-  image?: ImageMetadata;
-  imageAlt?: string;
 }
 
-const { finding, image, imageAlt = finding.data.title } = Astro.props;
-const { title, summary, publishedAt, tags } = finding.data;
+const { finding } = Astro.props;
+const { title, summary, publishedAt, tags, cover } = finding.data;
 const href = withBase(`/findings/${finding.id}/`);
 ---
 
 <article class="surface-card-interactive group relative overflow-hidden rounded-3xl">
-  {image && (
-    <div class="overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--media-bg)]">
-      <Image
-        src={image}
-        alt={imageAlt}
-        widths={[640, 960, 1440]}
-        sizes="(min-width: 1024px) 960px, 100vw"
-        class="h-auto w-full object-cover"
-        loading="lazy"
-        decoding="async"
-      />
-    </div>
-  )}
-
   <div class="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-10">
     <div class="max-w-2xl space-y-3">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[var(--text-faint)]">
@@ -40,16 +24,15 @@ const href = withBase(`/findings/${finding.id}/`);
           <span class="h-1 w-1 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
           Latest finding
         </span>
-        <time datetime={publishedAt.toISOString()}>{formatDate(publishedAt)}</time>
-        <span aria-hidden="true">·</span>
-        <span>{getReadingTime(finding.body)}</span>
+        <span class="inline-flex items-center gap-2">
+          <time datetime={publishedAt.toISOString()}>{formatDate(publishedAt)}</time>
+          <span aria-hidden="true">·</span>
+          <span>{getReadingTime(finding.body)}</span>
+        </span>
       </div>
 
       <h2 class="font-display text-3xl leading-[1.1] font-semibold tracking-[-0.02em] sm:text-4xl">
-        <a
-          href={href}
-          class="overlay-link transition-colors duration-150 group-hover:text-[var(--accent)]"
-        >
+        <a href={href} class="overlay-link group-hover:text-[var(--accent)]">
           {title}
         </a>
       </h2>
@@ -68,10 +51,23 @@ const href = withBase(`/findings/${finding.id}/`);
     </div>
 
     <span
-      class="hidden shrink-0 items-center gap-2 font-mono text-xs text-[var(--text-muted)] transition-colors duration-150 group-hover:text-[var(--accent)] lg:inline-flex"
+      class="hidden shrink-0 items-center gap-2 font-mono text-xs text-[var(--text-muted)] group-hover:text-[var(--accent)] lg:inline-flex"
       aria-hidden="true"
     >
       Read the finding <span class="text-base">→</span>
     </span>
   </div>
+  {cover && (
+    <div class="overflow-hidden border-t border-[var(--border-subtle)] bg-[var(--media-bg)]">
+      <Image
+        src={cover.src}
+        alt={cover.alt}
+        widths={[640, 960, 1440]}
+        sizes="(min-width: 1024px) 960px, 100vw"
+        class="h-auto w-full object-cover"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  )}
 </article>

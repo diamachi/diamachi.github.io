@@ -17,7 +17,7 @@ import { tagHref, withBase } from '@/utils/url';
 interface Props {
   finding: FindingEntry;
   headings: MarkdownHeading[];
-  hierarchy?: FindingHierarchy;
+  hierarchy: FindingHierarchy;
   related?: FindingEntry[];
 }
 
@@ -26,11 +26,7 @@ const { title, summary, publishedAt, updatedAt, tags } = finding.data;
 const readingTime = getReadingTime(finding.body);
 const tocHeadings = headings.filter((heading) => heading.depth >= 2 && heading.depth <= 3);
 
-const parent = hierarchy?.parent ?? null;
-const children = hierarchy?.children ?? [];
-const siblings = hierarchy?.siblings ?? [];
-const prev = hierarchy?.prev ?? null;
-const next = hierarchy?.next ?? null;
+const { parent, children, siblings, prev, next } = hierarchy;
 ---
 
 <BaseLayout
@@ -39,7 +35,7 @@ const next = hierarchy?.next ?? null;
   type="article"
   publishedAt={publishedAt}
   updatedAt={updatedAt}
-  tags={[...tags]}
+  tags={tags}
 >
   <ReadingProgress />
 
@@ -51,10 +47,7 @@ const next = hierarchy?.next ?? null;
           data-pagefind-ignore
           class="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-muted)]"
         >
-          <a
-            href={withBase('/findings/')}
-            class="transition-colors duration-150 hover:text-[var(--accent)]"
-          >
+          <a href={withBase('/findings/')} class="hover:text-[var(--accent)]">
             Findings
           </a>
           {parent && (
@@ -62,10 +55,7 @@ const next = hierarchy?.next ?? null;
               <span aria-hidden="true" class="text-[var(--text-faint)]">
                 /
               </span>
-              <a
-                href={withBase(`/findings/${parent.id}/`)}
-                class="transition-colors duration-150 hover:text-[var(--accent)]"
-              >
+              <a href={withBase(`/findings/${parent.id}/`)} class="hover:text-[var(--accent)]">
                 {parent.data.title}
               </a>
             </>

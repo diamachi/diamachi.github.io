@@ -21,7 +21,7 @@ const { headings } = Astro.props;
         <li class={heading.depth === 3 ? 'pl-3' : ''}>
           <a
             href={`#${heading.slug}`}
-            class="block text-sm leading-snug text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+            class="block text-sm leading-snug text-[var(--text-muted)] hover:text-[var(--text-primary)]"
           >
             {heading.text}
           </a>
