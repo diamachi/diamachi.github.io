@@ -37,7 +37,7 @@ const { children, prev, next } = Astro.props;
               {child.data.summary}
             </p>
           </div>
-          <span class="mt-3 font-mono text-xs text-[var(--text-faint)] group-hover:text-[var(--accent)]">
+          <span class="mt-3 font-mono text-meta text-[var(--text-faint)] group-hover:text-[var(--accent)]">
             Open →
           </span>
         </a>
@@ -57,7 +57,7 @@ const { children, prev, next } = Astro.props;
         href={withBase(`/findings/${prev.id}/`)}
         class="surface-card-interactive rounded-xl p-4 text-left"
       >
-        <span class="block font-mono text-xs text-[var(--text-faint)]">← Previous</span>
+        <span class="block font-mono text-meta text-[var(--text-faint)]">← Previous</span>
         <span class="mt-1 block text-sm font-medium text-[var(--text-primary)]">
           {prev.data.title}
         </span>
@@ -70,7 +70,7 @@ const { children, prev, next } = Astro.props;
         href={withBase(`/findings/${next.id}/`)}
         class="surface-card-interactive rounded-xl p-4 text-right"
       >
-        <span class="block font-mono text-xs text-[var(--text-faint)]">Next →</span>
+        <span class="block font-mono text-meta text-[var(--text-faint)]">Next →</span>
         <span class="mt-1 block text-sm font-medium text-[var(--text-primary)]">
           {next.data.title}
         </span>

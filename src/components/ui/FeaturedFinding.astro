@@ -16,58 +16,58 @@ const { title, summary, publishedAt, tags, cover } = finding.data;
 const href = withBase(`/findings/${finding.id}/`);
 ---
 
-<article class="surface-card-interactive group relative overflow-hidden rounded-3xl">
-  <div class="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-10">
-    <div class="max-w-2xl space-y-3">
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[var(--text-faint)]">
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-accent)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[var(--accent)]">
-          <span class="h-1 w-1 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
-          Latest finding
-        </span>
-        <span class="inline-flex items-center gap-2">
-          <time datetime={publishedAt.toISOString()}>{formatDate(publishedAt)}</time>
-          <span aria-hidden="true">·</span>
-          <span>{getReadingTime(finding.body)}</span>
-        </span>
-      </div>
-
-      <h2 class="font-display text-3xl leading-[1.1] font-semibold tracking-[-0.02em] sm:text-4xl">
-        <a href={href} class="overlay-link group-hover:text-[var(--accent)]">
-          {title}
-        </a>
-      </h2>
-
-      <p class="text-base leading-relaxed text-[var(--text-muted)]">{summary}</p>
-
-      {tags.length > 0 && (
-        <div class="flex flex-wrap gap-1.5 pt-1">
-          {tags.slice(0, 4).map((tag) => (
-            <span class="relative z-10">
-              <TagBadge label={tag} href={tagHref('findings', tag)} />
-            </span>
-          ))}
-        </div>
-      )}
+<article
+  class:list={[
+    'surface-card-interactive group relative grid items-center gap-6 rounded-3xl p-5 sm:p-8',
+    cover && 'md:grid-cols-[minmax(0,1fr)_40%]',
+  ]}
+>
+  <div class="max-w-2xl space-y-3">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-meta text-[var(--text-faint)]">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-accent)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[var(--accent)]">
+        <span class="h-1 w-1 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+        Latest finding
+      </span>
+      <span class="inline-flex items-center gap-2">
+        <time datetime={publishedAt.toISOString()}>{formatDate(publishedAt)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{getReadingTime(finding.body)}</span>
+      </span>
     </div>
 
+    <h2 class="font-display text-3xl leading-[1.1] font-semibold tracking-[-0.02em] sm:text-4xl">
+      <a href={href} class="overlay-link group-hover:text-[var(--accent)]">
+        {title}
+      </a>
+    </h2>
+
+    <p class="text-base leading-relaxed text-[var(--text-muted)]">{summary}</p>
+
+    {tags.length > 0 && (
+      <div class="flex flex-wrap gap-1.5 pt-1">
+        {tags.slice(0, 4).map((tag) => (
+          <span class="relative z-10">
+            <TagBadge label={tag} href={tagHref('findings', tag)} />
+          </span>
+        ))}
+      </div>
+    )}
     <span
-      class="hidden shrink-0 items-center gap-2 font-mono text-xs text-[var(--text-muted)] group-hover:text-[var(--accent)] lg:inline-flex"
+      class="inline-flex items-center gap-2 pt-1 font-mono text-meta text-[var(--accent)]"
       aria-hidden="true"
     >
       Read the finding <span class="text-base">→</span>
     </span>
   </div>
   {cover && (
-    <div class="overflow-hidden border-t border-[var(--border-subtle)] bg-[var(--media-bg)]">
-      <Image
-        src={cover.src}
-        alt={cover.alt}
-        widths={[640, 960, 1440]}
-        sizes="(min-width: 1024px) 960px, 100vw"
-        class="h-auto w-full object-cover"
-        loading="lazy"
-        decoding="async"
-      />
-    </div>
+    <Image
+      src={cover.src}
+      alt={cover.alt}
+      widths={[360, 480, 720, 960]}
+      sizes="(min-width: 1024px) 364px, (min-width: 768px) 36vw, 90vw"
+      class="h-auto w-full rounded-xl border border-[var(--border-subtle)]"
+      loading="lazy"
+      decoding="async"
+    />
   )}
 </article>

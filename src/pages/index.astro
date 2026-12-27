@@ -17,11 +17,11 @@ const moreFindings = currentFindings.slice(1, 4);
 ---
 
 <BaseLayout title={SITE.title} description={SITE.description}>
-  <div class="space-y-14 sm:space-y-20">
+  <div class="space-y-8 sm:space-y-10">
     <HomeHero />
 
     {featuredFinding && (
-      <Reveal>
+      <Reveal class="border-t border-[var(--border-subtle)] pt-8 sm:pt-10">
         <section aria-label="Latest finding" class="space-y-4">
           <FeaturedFinding finding={featuredFinding} />
 
@@ -39,7 +39,7 @@ const moreFindings = currentFindings.slice(1, 4);
       </Reveal>
     )}
 
-    <Reveal delay={70}>
+    <Reveal delay={70} class="border-t border-[var(--border-subtle)] pt-8 sm:pt-10">
       <section aria-labelledby="current-projects-heading" class="space-y-6">
         <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
           <div class="space-y-1.5">

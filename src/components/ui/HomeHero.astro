@@ -20,9 +20,9 @@ import { withBase } from '@/utils/url';
 
     <p class="mt-5 max-w-xl text-lg leading-relaxed text-[var(--text-muted)]">{SITE.intro}</p>
 
-    <ul class="mt-5 flex flex-wrap items-center gap-x-1.5 gap-y-1 min-[360px]:gap-x-3 font-mono text-xs text-[var(--text-faint)]">
+    <ul class="mt-5 flex flex-wrap items-center gap-x-1.5 gap-y-1 min-[375px]:gap-x-3 font-mono text-meta text-[var(--text-faint)]">
       {SITE.platforms.map((platform, index) => (
-        <li class="flex items-center gap-1.5 min-[360px]:gap-3">
+        <li class="flex items-center gap-1.5 min-[375px]:gap-3">
           {index > 0 && (
             <span class="h-1 w-1 rounded-full bg-[var(--border-strong)]" aria-hidden="true" />
           )}
@@ -67,7 +67,7 @@ import { withBase } from '@/utils/url';
       fetchpriority="high"
       class="hero-art"
     />
-    <figcaption class="mt-3 text-center font-mono text-xs text-balance text-[var(--text-faint)]">
+    <figcaption class="mt-3 text-center font-mono text-meta text-balance text-[var(--text-faint)]">
       after hours · lightweight · minimal bloat · local-first
     </figcaption>
   </figure>
