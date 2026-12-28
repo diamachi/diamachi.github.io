@@ -1,0 +1,151 @@
+---
+import { SITE, type ExperienceItem } from '@/data/site';
+
+interface Props {
+  items?: readonly ExperienceItem[];
+}
+
+const { items = SITE.experience } = Astro.props;
+---
+
+<section aria-labelledby="experience-heading" class="space-y-5">
+  <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+    <h2
+      id="experience-heading"
+      class="font-display text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl"
+    >
+      Experience
+    </h2>
+    <a
+      href={SITE.linkedin}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="shrink-0 font-mono text-xs text-[var(--text-muted)] hover:text-[var(--accent)]"
+    >
+      LinkedIn ↗
+    </a>
+  </div>
+
+  <div class="marquee-shell">
+    <div class="marquee-track">
+      <ul class="marquee-group">
+        {items.map((item) => (
+          <li class="marquee-item" title={`${item.role} · ${item.period}`}>
+            <span class="marquee-name">{item.company}</span>
+            <span class="marquee-dot" aria-hidden="true" />
+          </li>
+        ))}
+      </ul>
+      <ul class="marquee-group marquee-clone" aria-hidden="true">
+        {items.map((item) => (
+          <li class="marquee-item" title={`${item.role} · ${item.period}`}>
+            <span class="marquee-name">{item.company}</span>
+            <span class="marquee-dot" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .marquee-shell {
+    overflow: hidden;
+    padding-block: 0.75rem;
+    border-block: 1px solid var(--border-subtle);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+
+  .marquee-group {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .marquee-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 2.25rem;
+    padding-right: 2.25rem;
+  }
+
+  .marquee-name {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .marquee-item:hover .marquee-name {
+    color: var(--text-primary);
+  }
+
+  .marquee-dot {
+    width: 0.3rem;
+    height: 0.3rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background-color: var(--border-strong);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .marquee-track {
+      animation: experience-scroll 28s linear infinite;
+    }
+
+    .marquee-shell:hover .marquee-track {
+      animation-play-state: paused;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-shell {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    .marquee-track {
+      width: 100%;
+    }
+
+    .marquee-group {
+      width: 100%;
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 0.75rem;
+    }
+
+    .marquee-clone {
+      display: none;
+    }
+
+    .marquee-item:last-child {
+      padding-right: 0;
+    }
+
+    .marquee-item:last-child .marquee-dot {
+      display: none;
+    }
+  }
+
+  @keyframes experience-scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

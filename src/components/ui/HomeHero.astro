@@ -20,32 +20,23 @@ import { withBase } from '@/utils/url';
 
     <p class="mt-5 max-w-xl text-lg leading-relaxed text-[var(--text-muted)]">{SITE.intro}</p>
 
-    <ul class="mt-5 flex flex-wrap items-center gap-x-1.5 gap-y-1 min-[375px]:gap-x-3 font-mono text-meta text-[var(--text-faint)]">
-      {SITE.platforms.map((platform, index) => (
-        <li class="flex items-center gap-1.5 min-[375px]:gap-3">
-          {index > 0 && (
-            <span class="h-1 w-1 rounded-full bg-[var(--border-strong)]" aria-hidden="true" />
-          )}
-          <span>{platform}</span>
-        </li>
-      ))}
-    </ul>
+    <p class="mt-4 font-mono text-meta text-[var(--text-faint)]">{SITE.education}</p>
 
     <div class="mt-8 flex flex-wrap items-center gap-x-3 gap-y-3 min-[375px]:gap-x-5">
-      <a href={withBase('/about/#elsewhere')} class="btn btn-accent group max-[360px]:w-full">
+      <a href="#elsewhere" class="btn btn-accent group max-[360px]:w-full">
         Get in touch
         <span
           class="motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5"
           aria-hidden="true"
         >
-          →
+          ↓
         </span>
       </a>
       <a
-        href={withBase('/about/')}
+        href={withBase('/projects/')}
         class="text-sm font-medium text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
       >
-        More about me
+        Projects
       </a>
       <a
         href={SITE.github}
@@ -65,10 +56,11 @@ import { withBase } from '@/utils/url';
       widths={[480, 640]}
       sizes="(min-width: 768px) 460px, 100vw"
       fetchpriority="high"
+      loading="eager"
       class="hero-art"
     />
     <figcaption class="mt-3 text-center font-mono text-meta text-balance text-[var(--text-faint)]">
-      after hours · lightweight · minimal bloat · local-first
+      after hours · tinker · music · stories
     </figcaption>
   </figure>
 </section>

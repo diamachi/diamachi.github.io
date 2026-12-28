@@ -1,14 +1,20 @@
 ---
 import Reveal from '@/components/motion/Reveal.astro';
+import ExperienceStrip from '@/components/ui/ExperienceStrip.astro';
 import FeaturedFinding from '@/components/ui/FeaturedFinding.astro';
 import HomeHero from '@/components/ui/HomeHero.astro';
+import InterestsGrid from '@/components/ui/InterestsGrid.astro';
 import ProjectCard from '@/components/ui/ProjectCard.astro';
 import { SITE } from '@/data/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getPublishedFindings, getSortedProjects, getTopLevelFindings } from '@/utils/content';
 import { withBase } from '@/utils/url';
 
-const displayProjects = await getSortedProjects();
+const allProjects = await getSortedProjects();
+const projectById = new Map(allProjects.map((project) => [project.id, project]));
+const featuredProjects = SITE.featuredProjects
+  .map((id) => projectById.get(id))
+  .filter((project): project is NonNullable<typeof project> => Boolean(project));
 
 const allFindings = await getPublishedFindings();
 const currentFindings = getTopLevelFindings(allFindings);
@@ -17,12 +23,72 @@ const moreFindings = currentFindings.slice(1, 4);
 ---
 
 <BaseLayout title={SITE.title} description={SITE.description}>
-  <div class="space-y-8 sm:space-y-10">
+  <div class="space-y-10 sm:space-y-12">
     <HomeHero />
 
+    <Reveal class="pt-2">
+      <ExperienceStrip />
+    </Reveal>
+
+    {featuredProjects.length > 0 && (
+      <Reveal delay={40} class="border-t border-[var(--border-subtle)] pt-8 sm:pt-10">
+        <section aria-labelledby="selected-projects-heading" class="space-y-6">
+          <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+            <div class="space-y-1.5">
+              <h2
+                id="selected-projects-heading"
+                class="font-display text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl"
+              >
+                Selected Projects
+              </h2>
+              <p class="text-sm text-[var(--text-muted)]">
+                A glimpse at what I build on{' '}
+                <a
+                  href={SITE.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+                >
+                  {SITE.githubLabel}
+                </a>
+                .
+              </p>
+            </div>
+            <a
+              href={withBase('/projects/')}
+              class="shrink-0 font-mono text-xs text-[var(--text-muted)] hover:text-[var(--accent)]"
+            >
+              All projects →
+            </a>
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-2 md:gap-5">
+            {featuredProjects.map((project) => (
+              <ProjectCard project={project} />
+            ))}
+          </div>
+        </section>
+      </Reveal>
+    )}
+
     {featuredFinding && (
-      <Reveal class="border-t border-[var(--border-subtle)] pt-8 sm:pt-10">
-        <section aria-label="Latest finding" class="space-y-4">
+      <Reveal delay={60} class="border-t border-[var(--border-subtle)] pt-8 sm:pt-10">
+        <section aria-labelledby="findings-heading" class="space-y-5">
+          <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+            <h2
+              id="findings-heading"
+              class="font-display text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl"
+            >
+              Findings
+            </h2>
+            <a
+              href={withBase('/findings/')}
+              class="shrink-0 font-mono text-xs text-[var(--text-muted)] hover:text-[var(--accent)]"
+            >
+              All findings →
+            </a>
+          </div>
+
           <FeaturedFinding finding={featuredFinding} />
 
           {moreFindings.length > 0 && (
@@ -39,41 +105,42 @@ const moreFindings = currentFindings.slice(1, 4);
       </Reveal>
     )}
 
-    <Reveal delay={70} class="border-t border-[var(--border-subtle)] pt-8 sm:pt-10">
-      <section aria-labelledby="current-projects-heading" class="space-y-6">
-        <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-          <div class="space-y-1.5">
-            <h2
-              id="current-projects-heading"
-              class="font-display text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl"
-            >
-              Current Projects
-            </h2>
-            <p class="text-sm text-[var(--text-muted)]">
-              Active builds and open-source tools from{' '}
-              <a
-                href={SITE.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
-              >
-                {SITE.githubLabel}
-              </a>
-              .
-            </p>
-          </div>
-          <a
-            href={withBase('/projects/')}
-            class="shrink-0 font-mono text-xs text-[var(--text-muted)] hover:text-[var(--accent)]"
+    <Reveal delay={80} class="border-t border-[var(--border-subtle)] pt-8 sm:pt-10">
+      <InterestsGrid />
+    </Reveal>
+
+    <Reveal delay={100} class="border-t border-[var(--border-subtle)] pt-8 sm:pt-10">
+      <section id="elsewhere" aria-labelledby="elsewhere-heading" class="scroll-mt-24 space-y-4">
+        <div class="space-y-1.5">
+          <h2
+            id="elsewhere-heading"
+            class="font-display text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl"
           >
-            All projects →
-          </a>
+            Elsewhere
+          </h2>
+          <p class="text-sm text-[var(--text-muted)]">Always happy to chat — reach out anytime.</p>
         </div>
 
-        <div class="grid gap-4 md:grid-cols-2 md:gap-5">
-          {displayProjects.map((project) => (
-            <ProjectCard project={project} />
-          ))}
+        <div class="flex flex-wrap gap-3">
+          <a href={`mailto:${SITE.email}`} class="btn btn-primary btn-sm">
+            {SITE.email}
+          </a>
+          <a
+            href={SITE.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-secondary btn-sm"
+          >
+            {SITE.githubLabel} ↗
+          </a>
+          <a
+            href={SITE.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-secondary btn-sm"
+          >
+            LinkedIn ↗
+          </a>
         </div>
       </section>
     </Reveal>

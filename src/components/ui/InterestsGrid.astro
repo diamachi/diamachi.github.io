@@ -1,0 +1,189 @@
+---
+import { SITE, type InterestGroup, type InterestIcon } from '@/data/site';
+
+interface Props {
+  groups?: readonly InterestGroup[];
+}
+
+const { groups = SITE.interests } = Astro.props;
+const interestGroups: readonly InterestGroup[] = groups;
+
+const ICON_TONE: Record<InterestIcon, string> = {
+  tech: 'var(--accent)',
+  music: 'var(--accent-2)',
+  books: 'var(--callout-tip)',
+  series: '#8ea8ff',
+  games: '#c49bff',
+};
+
+const flatInterests = interestGroups.flatMap((group) =>
+  group.items.map((item) => ({
+    category: group.label,
+    icon: group.icon,
+    label: item.label,
+    italic: Boolean(item.italic),
+    tone: ICON_TONE[group.icon],
+  })),
+);
+---
+
+<section aria-labelledby="interests-heading" class="space-y-4">
+  <div class="flex items-center gap-4">
+    <h2
+      id="interests-heading"
+      class="shrink-0 font-display text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl"
+    >
+      Interests
+    </h2>
+    <span class="heading-rule flex-1" aria-hidden="true"></span>
+    <span class="shrink-0 font-mono text-[0.7rem] tracking-widest text-[var(--text-faint)] uppercase">
+      Off the clock
+    </span>
+  </div>
+
+  <ul class="flex flex-wrap items-center gap-2.5">
+    {flatInterests.map((item) => (
+      <li
+        class="interest-chip"
+        style={`--interest-accent: ${item.tone}`}
+        title={`${item.category}: ${item.label}`}
+      >
+        <span class="interest-chip-icon" aria-hidden="true">
+          {item.icon === 'tech' && (
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="4" y="4" width="16" height="16" rx="2" />
+              <rect x="9" y="9" width="6" height="6" />
+              <path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2" />
+            </svg>
+          )}
+          {item.icon === 'music' && (
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />
+            </svg>
+          )}
+          {item.icon === 'books' && (
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+            </svg>
+          )}
+          {item.icon === 'series' && (
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="2" y="7" width="20" height="15" rx="2" ry="2" />
+              <path d="m17 2-5 5-5-5" />
+            </svg>
+          )}
+          {item.icon === 'games' && (
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="6" x2="10" y1="11" y2="11" />
+              <line x1="8" x2="8" y1="9" y2="13" />
+              <line x1="15" x2="15.01" y1="12" y2="12" />
+              <line x1="18" x2="18.01" y1="10" y2="10" />
+              <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />
+            </svg>
+          )}
+        </span>
+        <span class:list={[item.italic && 'font-display italic']}>{item.label}</span>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .heading-rule {
+    height: 1px;
+    background: linear-gradient(to right, var(--border-strong), transparent 85%);
+  }
+
+  .interest-chip {
+    --tone: var(--interest-accent);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.375rem 0.8rem 0.375rem 0.55rem;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent);
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--tone) 14%, transparent),
+      color-mix(in srgb, var(--tone) 5%, transparent)
+    );
+    color: var(--text-body);
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+
+  :global(html[data-theme='light']) .interest-chip {
+    --tone: color-mix(in srgb, var(--interest-accent) 62%, var(--text-primary));
+    border-color: color-mix(in srgb, var(--tone) 38%, transparent);
+  }
+
+  .interest-chip-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    color: var(--tone);
+  }
+
+  .interest-chip:hover {
+    border-color: color-mix(in srgb, var(--tone) 62%, transparent);
+    color: var(--text-primary);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--tone) 18%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .interest-chip {
+      transition: transform 180ms var(--ease-snappy);
+    }
+
+    .interest-chip:hover {
+      transform: translateY(-1px);
+    }
+  }
+</style>
