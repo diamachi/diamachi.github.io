@@ -58,6 +58,8 @@ const structuredData = {
       url: `${siteOrigin}/`,
       email: `mailto:${SITE.email}`,
       jobTitle: SITE.role,
+      worksFor: { '@type': 'Organization', name: SITE.experience[0].company },
+      alumniOf: SITE.colleges.map((name) => ({ '@type': 'CollegeOrUniversity', name })),
       sameAs: [SITE.github, SITE.linkedin],
       homeLocation: { '@type': 'Place', name: SITE.location },
       knowsAbout: [...SITE.platforms],

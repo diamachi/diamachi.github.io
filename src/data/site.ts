@@ -1,6 +1,7 @@
 const linkedin = 'https://www.linkedin.com/in/peeyush-yadav/';
 const github = 'https://github.com/diamachi';
 const email = 'peeyush.work.14@gmail.com';
+const colleges = ['IIM Calcutta', 'IIT (ISM) Dhanbad'] as const;
 
 export interface SocialLink {
   label: string;
@@ -34,10 +35,10 @@ export const SITE = {
   title: 'Peeyush Yadav (Diamachi)',
   description:
     'Personal site of Peeyush Yadav (@diamachi): consultant in Bengaluru, experience, interests, lightweight local-first projects, and technical findings.',
-  tagline: 'Management consulting analyst in Bengaluru building lightweight, local-first tools.',
   location: 'Bengaluru, India',
   role: 'Management Consulting Analyst',
-  education: 'IIM Calcutta · IIT (ISM) Dhanbad',
+  colleges,
+  education: colleges.join(' · '),
   email,
   linkedin,
   github,

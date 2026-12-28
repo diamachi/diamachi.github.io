@@ -1,0 +1,24 @@
+---
+import { SITE } from '@/data/site';
+import { withBase } from '@/utils/url';
+
+const targetPath = withBase('/');
+const canonicalUrl = Astro.site ? new URL('/', Astro.site).toString() : targetPath;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Redirecting — {SITE.name}</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta http-equiv="refresh" content={`0; url=${targetPath}`} />
+  </head>
+  <body>
+    <p>
+      This page has moved to <a href={targetPath}>the homepage</a>.
+    </p>
+  </body>
+</html>
